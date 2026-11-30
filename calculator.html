@@ -155,8 +155,8 @@
 <section class="screen active" id="s0">
   <div class="eyebrow">Step 1 of 4 <span class="tag">A. Look</span></div>
   <h2>What should the Voyage feel like?</h2>
-  <p class="lede">Pick a look for the room. It sets the decoration and furniture in your build, and you can switch at any time.</p>
-  <div class="grid2" id="looks"></div>
+  <p class="lede">Pick a full renovation look, or start small with the low investment option. You can switch at any time.</p>
+  <div class="grid3" id="looks"></div>
   <div class="nav"><button class="btn ghost" disabled>Back</button><button class="btn" data-go="1">Next: build your room</button></div>
 </section>
 
@@ -164,13 +164,13 @@
 <section class="screen" id="s1">
   <div class="eyebrow">Step 2 of 4 <span class="tag">B. Build</span></div>
   <h2>Build your room</h2>
-  <p class="lede">We've started you on a lean renovation. Tap any item to add it or take it out.</p>
+  <p class="lede" id="buildLede"></p>
   <div class="big"><div class="n" id="costBig"></div><div class="l" id="costLbl"></div></div>
 
   <div class="tiles" id="items"></div>
 
-  <div class="sub-h">Add a kitchen? <span class="tag">B2. Kitchen</span><small>Choose one.</small></div>
-  <div class="tiles" id="kitchens"></div>
+  <div id="kitchenBlock"><div class="sub-h">Add a kitchen? <span class="tag">B2. Kitchen</span><small>Choose one.</small></div>
+  <div class="tiles" id="kitchens"></div></div>
 
   <div class="panel">
     <h3>Have a contractor quote? <span class="tag">B3. Quote</span></h3>
@@ -280,7 +280,11 @@ const LOOKS = {
     decor: [79000, 221000, 'Paneling, flooring, lighting, paint'], furn: [44000, 89000, 'Booths, lounge chairs, bar stools'] },
   meadhall: { name: 'The Mead Hall', mood: '🛡️', text: 'A Viking great hall. Long wooden tables, iron chandeliers and shields on timber walls, with family-style feasts and a bar at the head of the hall.',
     decor: [96000, 263000, 'Barn-wood walls, beams, iron lighting'], furn: [25000, 35000, 'Communal feast tables and benches'] },
+  low: { name: 'Low Investment Option', short: 'low-investment', mood: '📺', text: 'Keep the room as it is. Retire the old interactive exhibits and add new game screens and audio: a smaller first step with no construction.' },
 };
+const LOW_ITEMS = ['tech', 'screens'];
+const isLow = () => S.look === 'low';
+const shown = it => !isLow() || LOW_ITEMS.includes(it.id);
 const ITEMS = [
   { id: 'bar', name: 'Built-in bar', low: 98000, high: 329000, lean: true, sub: 'The heart of the room' },
   { id: 'decor', name: 'Decoration', lean: true },
@@ -303,12 +307,12 @@ const v = id => { const x = parseFloat($(id).value); return isNaN(x) ? 0 : x; };
 const blank = id => $(id).value.trim() === '';
 const m = x => (x < 0 ? '−' : '') + '$' + (Math.abs(x) >= 1e6 ? (Math.abs(x) / 1e6).toFixed(2) + 'M' : Math.abs(x) >= 1000 ? Math.round(Math.abs(x) / 1000) + 'k' : Math.round(Math.abs(x)).toLocaleString());
 const range = (a, b) => a === b ? m(a) : m(a) + ' – ' + m(b);
-const itemCost = it => it.id === 'decor' || it.id === 'furn' ? LOOKS[S.look][it.id] : [it.low, it.high, it.sub];
+const itemCost = it => (it.id === 'decor' || it.id === 'furn') && !isLow() ? LOOKS[S.look][it.id] : [it.low, it.high, it.sub];
 
 function calc() {
   let low = 0, high = 0, n = 0;
-  ITEMS.forEach(it => { if (S.on[it.id]) { const [a, b] = itemCost(it); low += a; high += b; n++; } });
-  const k = KITCHENS[S.kitchen]; low += k.low; high += k.high; if (S.kitchen !== 'none') n++;
+  ITEMS.forEach(it => { if (shown(it) && S.on[it.id]) { const [a, b] = itemCost(it); low += a; high += b; n++; } });
+  const kid = isLow() ? 'none' : S.kitchen, k = KITCHENS[kid]; low += k.low; high += k.high; if (kid !== 'none') n++;
   const quote = v('quote'); if (quote > 0) { low = quote; high = quote; }
   const price = v('priceInc') * v('guests') * v('gamedays') * v('keep') / 100;
   const perB = v('bNet') - v('bCost'), perE = v('eNet') - v('eCost');
@@ -321,13 +325,18 @@ function calc() {
 
 function renderLooks() {
   $('looks').innerHTML = Object.entries(LOOKS).map(([id, L]) => {
-    const lo = L.decor[0] + L.furn[0], hi = L.decor[1] + L.furn[1];
-    return `<button class="choice ${S.look === id ? 'on' : ''}" data-look="${id}"><span class="check">✓</span><div class="mood">${L.mood}</div><h3>${L.name}</h3><p>${L.text}</p><div class="price">Decor and furniture: ${range(lo, hi)}</div></button>`;
+    const lowItems = ITEMS.filter(i => LOW_ITEMS.includes(i.id));
+    const price = id === 'low'
+      ? 'Total: ' + range(lowItems.reduce((a, i) => a + i.low, 0), lowItems.reduce((a, i) => a + i.high, 0))
+      : 'Decor and furniture: ' + range(L.decor[0] + L.furn[0], L.decor[1] + L.furn[1]);
+    return `<button class="choice ${S.look === id ? 'on' : ''}" data-look="${id}"><span class="check">✓</span><div class="mood">${L.mood}</div><h3>${L.name}</h3><p>${L.text}</p><div class="price">${price}</div></button>`;
   }).join('');
   document.querySelectorAll('[data-look]').forEach(b => b.onclick = () => { S.look = b.dataset.look; renderLooks(); renderItems(); update(); });
 }
 function renderItems() {
-  $('items').innerHTML = ITEMS.map(it => {
+  $('buildLede').textContent = isLow() ? 'This option keeps the room as it is: retire the old tech and add new screens. Tap an item to take it out.' : "We've started you on a lean renovation. Tap any item to add it or take it out.";
+  $('kitchenBlock').style.display = isLow() ? 'none' : '';
+  $('items').innerHTML = ITEMS.filter(shown).map(it => {
     const [a, b, sub] = itemCost(it);
     return `<button class="choice tile ${S.on[it.id] ? 'on' : ''}" data-item="${it.id}"><span class="check">✓</span><h3>${it.name}</h3><p>${sub}</p><div class="price">${range(a, b)}</div></button>`;
   }).join('');
@@ -351,7 +360,7 @@ function update() {
   $('sumCost').textContent = cost; $('sumProfit').textContent = (r.price + r.buy + r.ev + r.save) === 0 ? '—' : m(r.added); $('sumPb').textContent = pbTxt;
 
   // Payback view
-  const L = LOOKS[S.look].name;
+  const L = LOOKS[S.look].short || LOOKS[S.look].name;
   if (!pays) {
     $('pbBig').textContent = '—';
     $('pbLbl').textContent = 'Add a way to sell the room in step 3 to see your payback.';
