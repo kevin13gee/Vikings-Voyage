@@ -104,8 +104,10 @@
   .story { font-size: 1.2rem; line-height: 1.6; color: #e6defa; max-width: 760px; margin-top: 14px; }
   .story b { color: #fff; }
   .story .g { color: var(--gold); font-weight: 800; }
-  .stack { display: flex; height: 26px; border-radius: 13px; overflow: hidden; margin-top: 18px; background: #f1eef7; }
-  .stack div { height: 100%; transition: width .3s; }
+  .stack { display: flex; height: 40px; border-radius: 12px; overflow: hidden; margin-top: 18px; background: #f1eef7; }
+  .stack div { height: 100%; transition: width .3s; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: .95rem; color: #fff; overflow: hidden; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .stack div.dark { color: var(--purple-dk); }
+  .legend em { font-style: normal; color: var(--muted); font-weight: 700; }
   .legend { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 14px; }
   .legend span { font-size: .88rem; display: flex; align-items: center; gap: 8px; }
   .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
@@ -376,8 +378,9 @@ function update() {
   }
   const parts = [['Gameday price', r.price, 'var(--c1)'], ['Buyouts', r.buy, 'var(--c2)'], ['Event nights', r.ev, 'var(--c3)'], ['Tech repairs saved', r.save, 'var(--c4)']].filter(p => p[1] > 0);
   const tot = parts.reduce((s, p) => s + p[1], 0);
-  $('stack').innerHTML = parts.map(p => `<div style="width:${p[1] / tot * 100}%;background:${p[2]}"></div>`).join('');
-  $('legend').innerHTML = parts.length ? parts.map(p => `<span><i style="background:${p[2]}"></i>${p[0]} <b>${m(p[1])}</b></span>`).join('') : '<span style="color:var(--muted)">Nothing yet. Turn on a way to sell the room in step 3.</span>';
+  const pct = x => Math.round(x / tot * 100);
+  $('stack').innerHTML = parts.map(p => `<div class="${p[2] === 'var(--c1)' ? 'dark' : ''}" style="width:${p[1] / tot * 100}%;background:${p[2]}" title="${p[0]}: ${pct(p[1])}%">${pct(p[1]) >= 7 ? pct(p[1]) + '%' : ''}</div>`).join('');
+  $('legend').innerHTML = parts.length ? parts.map(p => `<span><i style="background:${p[2]}"></i>${p[0]} <b>${m(p[1])}</b> <em>(${pct(p[1])}%)</em></span>`).join('') : '<span style="color:var(--muted)">Nothing yet. Turn on a way to sell the room in step 3.</span>';
   $('minus').textContent = r.yearly > 0 ? 'Minus ' + m(r.yearly) + ' a year in new costs (screen software, upkeep, bar margin).' : '';
   const w = $('lifeWarn');
   if (pays && S.on.screens && !r.quote && pbHi > SCREEN_LIFE || pays && S.on.screens && r.quote && pbLo > SCREEN_LIFE) {
