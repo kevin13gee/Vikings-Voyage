@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vikings Voyage | Renovation Calculator (Draft v1)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Matches the styling of vikings-dashboard-draft.html */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --purple: #4F2683; --purple-dk: #2A1450; --purple-dkr: #120a22; --purple-lt: #8a62c4;
+    --gold: #FFC62F; --gold-soft: #ffe08a; --gray: #E6E3EC; --ink: #1e1b2e; --muted: #6b6785;
+    --font: "Figtree", Arial, Helvetica, sans-serif;
+  }
+  body { font-family: var(--font); background: var(--purple-dkr); color: var(--ink); }
+
+  .header { background: linear-gradient(135deg, var(--purple-dk) 0%, var(--purple) 100%); color: #fff; padding: 18px 32px; border-bottom: 3px solid var(--gold); display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .header h1 { font-size: 1.55rem; font-weight: 800; letter-spacing: -.4px; }
+  .header p { color: var(--gold-soft); font-size: .88rem; margin-top: 3px; }
+  .draft-tag { font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(255,198,47,.5); border-radius: 20px; padding: 5px 12px; }
+
+  .mode-bar { background: linear-gradient(180deg, #1c0f36 0%, var(--purple-dk) 100%); padding: 0 28px; display: flex; gap: 2px; position: sticky; top: 0; z-index: 10; }
+  .mode-btn { padding: 12px 18px; font-size: .92rem; font-weight: 500; color: rgba(255,255,255,.75); border: none; background: none; cursor: pointer; border-bottom: 2px solid transparent; font-family: inherit; }
+  .mode-btn.active { color: #fff; border-bottom-color: var(--gold); font-weight: 700; background: rgba(255,255,255,.06); }
+
+  .wrap { display: grid; grid-template-columns: minmax(340px, 1fr) minmax(340px, 1.1fr); gap: 18px; padding: 24px 32px 40px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; padding: 16px; } }
+
+  .card { background: #fff; border-radius: 14px; padding: 20px 22px; box-shadow: 0 2px 16px rgba(0,0,0,.25); margin-bottom: 18px; border-top: 3px solid var(--gold); }
+  .card h2 { font-size: 1.05rem; font-weight: 800; color: var(--purple-dk); margin-bottom: 4px; }
+  .card h3 { font-size: .8rem; font-weight: 700; color: var(--purple); text-transform: uppercase; letter-spacing: .05em; margin: 16px 0 8px; }
+  .note { font-size: .82rem; color: var(--muted); line-height: 1.45; margin-bottom: 10px; }
+  .note.warn { color: #8a5a00; background: #fff7e0; border-radius: 8px; padding: 8px 10px; }
+
+  .seg { display: inline-flex; border: 1.5px solid #d9d4e6; border-radius: 9px; overflow: hidden; }
+  .seg label { padding: 7px 14px; font-size: .88rem; cursor: pointer; border-right: 1px solid #d9d4e6; user-select: none; }
+  .seg label:last-child { border-right: none; }
+  .seg input { display: none; }
+  .seg input:checked + span { color: #fff; }
+  .seg label:has(input:checked) { background: var(--purple); color: #fff; font-weight: 600; }
+
+  .item { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #efecf6; font-size: .92rem; }
+  .item:last-child { border-bottom: none; }
+  .item input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--purple); }
+  .item .range { font-size: .85rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .item .sub { font-size: .76rem; color: var(--muted); }
+  select, input[type=number] { font-family: inherit; font-size: .9rem; padding: 6px 9px; border: 1.5px solid #d9d4e6; border-radius: 7px; background: #fff; color: var(--ink); }
+  input[type=number] { width: 120px; text-align: right; font-variant-numeric: tabular-nums; }
+  select:focus, input:focus { outline: none; border-color: var(--purple); }
+  input.client { background: #fbf9ff; border-style: dashed; }
+
+  .field { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 6px 0; font-size: .9rem; }
+  .field small { display: block; font-size: .75rem; color: var(--muted); }
+
+  .ev-table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+  .ev-table th { text-align: right; font-size: .72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 4px 4px 6px; }
+  .ev-table th:first-child, .ev-table td:first-child { text-align: left; }
+  .ev-table td { padding: 4px; text-align: right; }
+  .ev-table input[type=number] { width: 92px; }
+
+  .btn { font-family: inherit; font-size: .85rem; padding: 7px 14px; border-radius: 8px; border: 1.5px solid var(--purple); background: #fff; color: var(--purple); cursor: pointer; font-weight: 600; }
+  .btn:hover { background: var(--purple); color: #fff; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .tile { background: linear-gradient(135deg, var(--purple-dk), var(--purple)); border-radius: 12px; padding: 16px; text-align: center; color: #fff; }
+  .tile .val { font-size: 1.6rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .tile .lbl { font-size: .72rem; color: var(--gold); margin-top: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  .tile .sub { font-size: .75rem; color: #cfc4e6; margin-top: 4px; }
+
+  .bars .row { display: grid; grid-template-columns: 150px 1fr 120px; align-items: center; gap: 10px; font-size: .84rem; padding: 5px 0; }
+  .bars .track { position: relative; height: 12px; background: #f1eef7; border-radius: 6px; }
+  .bars .span { position: absolute; top: 0; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--purple-lt), var(--purple)); }
+  .bars .num { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .ledger { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  .ledger td { padding: 7px 4px; border-bottom: 1px solid #efecf6; }
+  .ledger td:last-child { text-align: right; white-space: nowrap; }
+  .ledger tr.total td { font-weight: 800; color: var(--purple-dk); border-top: 2px solid var(--purple); border-bottom: none; }
+  .neg { color: #a3261c; }
+
+  .lever { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 10px 12px; background: #f6f3fb; border-radius: 10px; margin-bottom: 8px; font-size: .9rem; }
+  .lever b { color: var(--purple-dk); font-size: 1.05rem; }
+  .missing { font-size: .82rem; color: #8a5a00; }
+
+  details { margin-top: 4px; }
+  summary { cursor: pointer; font-weight: 700; color: var(--purple-dk); font-size: .95rem; }
+  details p, details li { font-size: .85rem; line-height: 1.55; color: #3b3752; margin-top: 6px; }
+  details ol, details ul { padding-left: 20px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Vikings Voyage: Renovation Calculator</h1>
+    <p>Pick what goes in the room and how it's sold. See the cost, the added profit per year and the payback.</p>
+  </div>
+  <span class="draft-tag">Draft v1, for team review</span>
+</div>
+
+<div class="mode-bar">
+  <button class="mode-btn active" data-mode="payback">What will this pay back?</button>
+  <button class="mode-btn" data-mode="target">What do we need to sell?</button>
+</div>
+
+<div class="wrap">
+  <!-- LEFT: INPUTS -->
+  <div>
+    <div class="card">
+      <h2>1. Build your renovation</h2>
+      <p class="note">Opens on the lean renovation. Ranges are the team's build-out estimates with a 20% contingency.</p>
+
+      <h3>Look</h3>
+      <div class="seg" id="lookSeg">
+        <label><input type="radio" name="look" value="speakeasy" checked><span>Legends Speakeasy</span></label>
+        <label><input type="radio" name="look" value="meadhall"><span>Mead Hall</span></label>
+      </div>
+      <p class="note" id="lookNote" style="margin-top:8px"></p>
+
+      <h3>Items</h3>
+      <div id="items"></div>
+
+      <h3>Kitchen</h3>
+      <div class="field">
+        <span>Kitchen option<small id="kitchenRange"></small></span>
+        <select id="kitchen">
+          <option value="none" selected>None</option>
+          <option value="warming">Warming / finishing</option>
+          <option value="commercial">Commercial</option>
+        </select>
+      </div>
+
+      <h3>Contractor quote (optional)</h3>
+      <div class="field">
+        <span>Total quote<small>If entered, replaces the low and high estimates</small></span>
+        <input type="number" id="quote" min="0" step="1000" placeholder="$">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. How it's sold</h2>
+      <p class="note">Dashed boxes are the Vikings' own figures. They start blank because client numbers aren't posted on this public page. Results fill in as you type.</p>
+
+      <h3>Gameday price</h3>
+      <div class="field"><span>Guests per gameday</span><input type="number" class="client" id="guests" min="0" step="1"></div>
+      <div class="field"><span>Gamedays per year</span><input type="number" id="gamedays" min="0" step="1" value="10"></div>
+      <div class="field"><span>Price increase per guest<small>Added to today's price, in dollars</small></span><input type="number" id="priceInc" min="0" step="1" value="0"></div>
+      <div class="field"><span>Keep-rate on the increase (%)<small>Share the Vikings keep after GA ticket cost, sales tax and VTS</small></span><input type="number" class="client" id="keep" min="0" max="100" step="1"></div>
+
+      <h3>Buyouts and extra event days</h3>
+      <p class="note">Must be added days. A buyout that replaces a gameday gains little, since the gameday already earns a profit.</p>
+      <table class="ev-table">
+        <thead><tr><th></th><th>Per year</th><th>Net revenue each</th><th>Cost to run each</th><th>Security each</th></tr></thead>
+        <tbody>
+          <tr><td>Buyouts</td>
+            <td><input type="number" id="bN" min="0" step="1" value="0"></td>
+            <td><input type="number" class="client" id="bNet" min="0" step="500"></td>
+            <td><input type="number" class="client" id="bCost" min="0" step="500"></td>
+            <td><input type="number" class="client" id="bSec" min="0" step="100"></td></tr>
+          <tr><td>Event days</td>
+            <td><input type="number" id="eN" min="0" step="1" value="0"></td>
+            <td><input type="number" class="client" id="eNet" min="0" step="500"></td>
+            <td><input type="number" class="client" id="eCost" min="0" step="500"></td>
+            <td><input type="number" class="client" id="eSec" min="0" step="100"></td></tr>
+        </tbody>
+      </table>
+
+      <h3>Yearly savings and costs</h3>
+      <div class="field"><span>Tech repair savings per year<small>Repairs that stop once the old tech is removed</small></span><input type="number" class="client" id="techSave" min="0" step="500"></div>
+      <div class="field"><span>New tech upkeep per year<small>Repairs on the new screens; near $0 while under warranty</small></span><input type="number" id="techUpkeep" min="0" step="100" value="0"></div>
+      <div class="field"><span>Bar margin kept by the caterer, per year<small>Leave at 0 if the Vikings keep it</small></span><input type="number" class="client" id="barMargin" min="0" step="500" value="0"></div>
+      <p class="note" id="autoCosts"></p>
+
+      <div class="btn-row">
+        <button class="btn" id="exampleBtn">Fill example numbers</button>
+        <button class="btn" id="resetBtn">Reset to lean renovation</button>
+      </div>
+      <p class="note" style="margin-top:8px">Example numbers are round, made-up values to show how the tool works. They are not Vikings figures.</p>
+    </div>
+  </div>
+
+  <!-- RIGHT: RESULTS -->
+  <div>
+    <div class="card">
+      <h2 id="resultsTitle">Results</h2>
+      <p class="missing" id="missing"></p>
+      <div class="tiles" id="tiles"></div>
+
+      <div id="paybackView">
+        <h3>Added profit per year</h3>
+        <table class="ledger" id="ledger"></table>
+        <p class="note warn hidden" id="lifeWarn" style="margin-top:10px"></p>
+      </div>
+
+      <div id="targetView" class="hidden">
+        <div class="field">
+          <span>Target payback (years)</span>
+          <input type="number" id="target" min="1" step="1" value="7">
+        </div>
+        <p class="note" id="targetNote"></p>
+        <div id="levers"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Cost by item</h2>
+      <p class="note">Each bar runs from the low to the high estimate, on the same scale.</p>
+      <div class="bars" id="bars"></div>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary>How the math works</summary>
+        <ol>
+          <li><b>Total cost</b> = the selected items, low to high. A contractor quote replaces both.</li>
+          <li><b>Gameday price</b> = price increase &times; guests per gameday &times; gamedays &times; keep-rate. Only the share the Vikings keep counts; counting the whole increase makes payback look far faster than it is.</li>
+          <li><b>Buyouts and event days</b> = number per year &times; (net revenue &minus; cost to run &minus; security). Net revenue is already after ticket cost, tax and VTS, so no keep-rate applies.</li>
+          <li><b>Added profit per year</b> = gameday price + buyouts + event days + tech repair savings &minus; yearly costs (screen software, kitchen upkeep, new tech upkeep, bar margin).</li>
+          <li><b>Payback (years)</b> = total cost &divide; added profit per year, at the low and high cost.</li>
+        </ol>
+        <p><b>What do we need to sell?</b> runs it backward: profit needed per year = cost &divide; target years. After savings and yearly costs, the gap is shown three ways: the price increase per guest, the buyouts per year, or the event days per year that would close it on its own.</p>
+      </details>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── Team build-out estimates (20% contingency), from "Build-Out Cost Ranges and Payback Steps" ── */
+const ITEMS = [
+  { id: 'bar',     name: 'Built-in bar',        low: 98000, high: 329000, lean: true,  sub: 'Plumbing, electrical, counter, equipment, permits' },
+  { id: 'decor',   name: 'Decoration',          low: null,  high: null,   lean: true,  sub: '' },
+  { id: 'furn',    name: 'Furniture',           low: null,  high: null,   lean: true,  sub: '' },
+  { id: 'tech',    name: 'Tech removal',        low: 10000, high: 36000,  lean: true,  sub: 'Screens, exhibits and wiring out; walls patched' },
+  { id: 'screens', name: 'Game screens and AV', low: 37000, high: 76000,  lean: true,  sub: '3-4 game screens, presentation screen, audio' },
+  { id: 'bath',    name: 'Restroom',            low: 25000, high: 96000,  lean: false, sub: '3-6 fixtures, pending plumbing' },
+];
+const LOOKS = {
+  speakeasy: { decor: [79000, 221000, 'Paneling, flooring, paint, lighting, design'], furn: [44000, 89000, '13 booths, lounge and dining chairs, bar stools'],
+               note: 'A hidden Vikings bar: low warm light, walnut, leather and deep purple.' },
+  meadhall:  { decor: [96000, 263000, 'Barn-wood walls, beams, flooring, iron lighting'], furn: [25000, 35000, 'Communal farm tables with benches, bar stools'],
+               note: 'A Viking great hall: long wooden tables, iron chandeliers, family-style feasts.' },
+};
+const KITCHENS = { none: null, warming: { name: 'Kitchen (warming)', low: 62000, high: 268000, upkeep: 810 }, commercial: { name: 'Kitchen (commercial)', low: 148000, high: 470000, upkeep: 431 } };
+const SCREEN_SOFTWARE = 815;          // midpoint of $630-$1,000 a year
+const SCREEN_LIFE = [8, 10];          // years
+const EXAMPLE = { guests: 150, keep: 50, priceInc: 25, bN: 4, bNet: 15000, bCost: 8000, bSec: 1000, eN: 2, eNet: 12000, eCost: 6000, eSec: 1000, techSave: 20000 };
+
+const $ = id => document.getElementById(id);
+const num = id => { const v = parseFloat($(id).value); return isNaN(v) ? null : v; };
+const val = id => num(id) ?? 0;
+const money = v => (v < 0 ? '-' : '') + '$' + (Math.abs(v) >= 1e6 ? (Math.abs(v)/1e6).toFixed(2) + 'M' : Math.abs(v) >= 1000 ? Math.round(Math.abs(v)/1000) + 'k' : Math.round(Math.abs(v)));
+const moneyFull = v => (v < 0 ? '-$' : '$') + Math.round(Math.abs(v)).toLocaleString();
+const yrs = v => !isFinite(v) || v <= 0 ? 'Never' : v.toFixed(1) + ' yrs';
+let mode = 'payback';
+
+function look() { return document.querySelector('input[name=look]:checked').value; }
+
+function renderItems() {
+  const L = LOOKS[look()];
+  $('lookNote').textContent = L.note;
+  const checked = {};
+  document.querySelectorAll('#items input').forEach(c => checked[c.id.slice(3)] = c.checked);
+  $('items').innerHTML = ITEMS.map(it => {
+    const [lo, hi, sub] = L[it.id] ? L[it.id] : [it.low, it.high, it.sub];
+    const on = it.id in checked ? checked[it.id] : it.lean;
+    return `<label class="item"><input type="checkbox" id="it-${it.id}" ${on ? 'checked' : ''}>
+      <span>${it.name}<div class="sub">${sub}</div></span><span class="range">${money(lo)} to ${money(hi)}</span></label>`;
+  }).join('');
+  document.querySelectorAll('#items input').forEach(c => c.onchange = update);
+}
+
+function selected() {
+  const L = LOOKS[look()], out = [];
+  ITEMS.forEach(it => {
+    if (!$('it-' + it.id).checked) return;
+    const [lo, hi] = L[it.id] ? L[it.id] : [it.low, it.high];
+    out.push({ id: it.id, name: it.name, low: lo, high: hi });
+  });
+  const k = KITCHENS[$('kitchen').value];
+  if (k) out.push({ id: 'kitchen', name: k.name, low: k.low, high: k.high });
+  return out;
+}
+
+function compute() {
+  const items = selected();
+  let low = items.reduce((s, i) => s + i.low, 0), high = items.reduce((s, i) => s + i.high, 0);
+  const quote = num('quote');
+  if (quote) { low = quote; high = quote; }
+  const has = id => items.some(i => i.id === id);
+  const k = KITCHENS[$('kitchen').value];
+
+  const price = val('priceInc') * val('guests') * val('gamedays') * val('keep') / 100;
+  const perB = val('bNet') - val('bCost') - val('bSec'), perE = val('eNet') - val('eCost') - val('eSec');
+  const buyouts = val('bN') * perB, events = val('eN') * perE;
+  const savings = has('tech') ? val('techSave') : 0;
+  const software = has('screens') ? SCREEN_SOFTWARE : 0;
+  const kitchenUp = k ? k.upkeep : 0;
+  const yearly = software + kitchenUp + val('techUpkeep') + val('barMargin');
+  const added = price + buyouts + events + savings - yearly;
+  return { items, low, high, quote, has, price, perB, perE, buyouts, events, savings, software, kitchenUp, yearly, added };
+}
+
+function missingList(r) {
+  const m = [];
+  if (val('priceInc') > 0) { if (num('guests') === null) m.push('guests per gameday'); if (num('keep') === null) m.push('keep-rate'); }
+  if (val('bN') > 0 && num('bNet') === null) m.push('buyout net revenue');
+  if (val('bN') > 0 && num('bCost') === null) m.push('buyout cost to run');
+  if (val('eN') > 0 && num('eNet') === null) m.push('event net revenue');
+  if (val('eN') > 0 && num('eCost') === null) m.push('event cost to run');
+  if (r.has('tech') && num('techSave') === null) m.push('tech repair savings');
+  return m;
+}
+
+function update() {
+  const r = compute();
+  const miss = missingList(r);
+  $('missing').textContent = miss.length ? 'Still blank: ' + miss.join(', ') + '. Results count these as $0.' : '';
+  $('kitchenRange').textContent = KITCHENS[$('kitchen').value] ? money(KITCHENS[$('kitchen').value].low) + ' to ' + money(KITCHENS[$('kitchen').value].high) : '';
+  $('autoCosts').textContent = 'Added automatically: screen software about ' + moneyFull(SCREEN_SOFTWARE) + ' a year when screens are selected' +
+    (KITCHENS[$('kitchen').value] ? ', and kitchen upkeep about ' + moneyFull(KITCHENS[$('kitchen').value].upkeep) + ' a year.' : '.') +
+    ' Tech repair savings count only when tech removal is selected.';
+
+  const costTxt = r.quote ? money(r.low) : money(r.low) + ' to ' + money(r.high);
+  const costSub = r.quote ? 'Contractor quote' : r.items.length + ' items, low to high';
+
+  if (mode === 'payback') {
+    const pbLo = r.low / r.added, pbHi = r.high / r.added;
+    const pbTxt = r.added <= 0 ? 'Never' : r.quote ? yrs(pbLo) : (pbLo.toFixed(1) + ' to ' + pbHi.toFixed(1));
+    $('tiles').innerHTML = tile(costTxt, 'Total cost', costSub) + tile(r.added === 0 ? '$0' : money(r.added), 'Added profit / year', r.added <= 0 ? 'Fill in how it’s sold' : 'After yearly costs') +
+      tile(pbTxt, 'Payback (years)', r.added <= 0 ? 'Added profit must be above $0' : r.quote ? 'At the quote' : 'At low and high cost');
+    const rows = [
+      ['Gameday price increase (kept share)', r.price],
+      ['Buyouts (' + val('bN') + ' × ' + moneyFull(r.perB) + ')', r.buyouts],
+      ['Event days (' + val('eN') + ' × ' + moneyFull(r.perE) + ')', r.events],
+      ['Tech repair savings', r.savings],
+      ['Less: screen software', -r.software],
+      ['Less: kitchen upkeep', -r.kitchenUp],
+      ['Less: new tech upkeep', -val('techUpkeep')],
+      ['Less: bar margin to caterer', -val('barMargin')],
+    ].filter(([l, v], i) => i < 4 || v !== 0);
+    $('ledger').innerHTML = rows.map(([l, v]) => `<tr><td>${l}</td><td class="${v < 0 ? 'neg' : ''}">${moneyFull(v)}</td></tr>`).join('') +
+      `<tr class="total"><td>Added profit per year</td><td>${moneyFull(r.added)}</td></tr>`;
+    const lw = $('lifeWarn');
+    if (r.has('screens') && r.added > 0 && pbHi > SCREEN_LIFE[0]) {
+      lw.textContent = 'Payback runs past ' + SCREEN_LIFE[0] + ' years at the high cost. New screens last about ' + SCREEN_LIFE[0] + '-' + SCREEN_LIFE[1] + ' years at gameday use, so they may need replacing before the room pays off.';
+      lw.classList.remove('hidden');
+    } else lw.classList.add('hidden');
+  } else {
+    const T = Math.max(1, val('target'));
+    const needLo = r.low / T, needHi = r.high / T;
+    const base = r.savings - r.yearly;                 // what's covered before any new sales
+    const gapLo = Math.max(0, needLo - base), gapHi = Math.max(0, needHi - base);
+    $('tiles').innerHTML = tile(costTxt, 'Total cost', costSub) + tile(r.quote ? money(needLo) : money(needLo) + ' to ' + money(needHi), 'Profit needed / year', 'To pay back in ' + T + ' years') +
+      tile(r.quote ? money(gapLo) : money(gapLo) + ' to ' + money(gapHi), 'Left to sell / year', 'After savings and yearly costs');
+    $('targetNote').textContent = 'Savings and yearly costs cover ' + moneyFull(base) + ' a year. Each option below closes the rest on its own; mix them for a real plan.';
+    const perGuest = val('guests') * val('gamedays') * val('keep') / 100;
+    const rng = (lo, hi, f) => r.quote ? f(lo) : f(lo) + ' to ' + f(hi);
+    const lever = (label, ok, txt, why) => `<div class="lever"><span>${label}<div class="note" style="margin:2px 0 0">${why}</div></span><b>${ok ? txt : '—'}</b></div>`;
+    $('levers').innerHTML =
+      lever('Price increase per guest', perGuest > 0, rng(gapLo, gapHi, g => '$' + Math.ceil(g / perGuest)), perGuest > 0 ? 'At ' + val('keep') + '% kept, ' + val('guests') + ' guests, ' + val('gamedays') + ' gamedays' : 'Needs guests and keep-rate') +
+      lever('Buyouts per year', r.perB > 0, rng(gapLo, gapHi, g => Math.ceil(g / r.perB)), r.perB > 0 ? 'At ' + moneyFull(r.perB) + ' profit each' : 'Needs buyout net revenue above its costs') +
+      lever('Extra event days per year', r.perE > 0, rng(gapLo, gapHi, g => Math.ceil(g / r.perE)), r.perE > 0 ? 'At ' + moneyFull(r.perE) + ' profit each' : 'Needs event net revenue above its costs');
+  }
+  renderBars(r);
+}
+
+function tile(v, l, s) { return `<div class="tile"><div class="val">${v}</div><div class="lbl">${l}</div><div class="sub">${s}</div></div>`; }
+
+function renderBars(r) {
+  const max = Math.max(1, ...r.items.map(i => i.high));
+  $('bars').innerHTML = r.items.length ? r.items.map(i =>
+    `<div class="row"><span>${i.name}</span><div class="track"><div class="span" style="left:${i.low/max*100}%;width:${Math.max(1,(i.high-i.low)/max*100)}%"></div></div><span class="num">${money(i.low)} to ${money(i.high)}</span></div>`
+  ).join('') : '<p class="note">No items selected.</p>';
+}
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+  $('paybackView').classList.toggle('hidden', m !== 'payback');
+  $('targetView').classList.toggle('hidden', m !== 'target');
+  $('resultsTitle').textContent = m === 'payback' ? 'Results: what will this pay back?' : 'Results: what do we need to sell?';
+  update();
+}
+
+function reset() {
+  document.querySelector('input[name=look][value=speakeasy]').checked = true;
+  document.querySelectorAll('#items input').forEach(c => c.checked = ITEMS.find(i => 'it-' + i.id === c.id).lean);
+  renderItems();
+  $('kitchen').value = 'none';
+  ['quote','guests','keep','bNet','bCost','bSec','eNet','eCost','eSec','techSave'].forEach(id => $(id).value = '');
+  $('gamedays').value = 10; $('priceInc').value = 0; $('bN').value = 0; $('eN').value = 0; $('techUpkeep').value = 0; $('barMargin').value = 0; $('target').value = 7;
+  update();
+}
+
+document.querySelectorAll('.mode-btn').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+document.querySelectorAll('input[name=look]').forEach(r => r.onchange = () => { renderItems(); update(); });
+document.querySelectorAll('input[type=number], select').forEach(el => el.addEventListener('input', update));
+$('exampleBtn').onclick = () => { Object.entries(EXAMPLE).forEach(([k, v]) => $(k).value = v); update(); };
+$('resetBtn').onclick = reset;
+renderItems();
+setMode('payback');
+</script>
+</body>
+</html>
