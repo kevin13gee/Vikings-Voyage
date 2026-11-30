@@ -61,10 +61,13 @@
   .choice .mood { font-size: 2.2rem; margin-bottom: 10px; }
 
   .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-top: 26px; }
-  .tile { padding: 18px; border-radius: 14px; }
+  .tile { padding: 18px; border-radius: 14px; display: flex; flex-direction: column; justify-content: flex-start; }
   .tile h3 { font-size: 1.02rem; padding-right: 30px; }
   .tile p { font-size: .8rem; }
   .tile .price { font-size: .95rem; margin-top: 10px; }
+  .rule { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.06); border-left: 3px solid var(--gold); font-size: .76rem; line-height: 1.45; color: #d9d0ee; }
+  .rule .tag { margin-left: 6px; white-space: nowrap; }
+  .rule b { color: var(--gold-soft); display: flex; align-items: center; flex-wrap: nowrap; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
   .sub-h { margin-top: 36px; font-size: 1.05rem; font-weight: 800; }
   .sub-h small { display: block; color: #a99bc9; font-weight: 500; font-size: .85rem; margin-top: 3px; }
 
@@ -286,17 +289,17 @@ const LOW_ITEMS = ['tech', 'screens'];
 const isLow = () => S.look === 'low';
 const shown = it => !isLow() || LOW_ITEMS.includes(it.id);
 const ITEMS = [
-  { id: 'bar', name: 'Built-in bar', low: 98000, high: 329000, lean: true, sub: 'The heart of the room' },
+  { id: 'bar', name: 'Built-in bar', low: 98000, high: 329000, lean: true, sub: 'The heart of the room', rule: 'Needs water and drainage near the room. Whoever holds the liquor license decides who keeps the bar margin.' },
   { id: 'decor', name: 'Decoration', lean: true },
   { id: 'furn', name: 'Furniture', lean: true },
   { id: 'tech', name: 'Remove old tech', low: 10000, high: 36000, lean: true, sub: 'Screens, exhibits and wiring out' },
   { id: 'screens', name: 'New game screens', low: 37000, high: 76000, lean: true, sub: '3-4 screens, presentation screen, audio' },
-  { id: 'bath', name: 'Restroom', low: 25000, high: 96000, lean: false, sub: 'In-room restroom' },
+  { id: 'bath', name: 'Restroom', low: 25000, high: 96000, lean: false, sub: 'In-room restroom', rule: 'Whether code treats the room as a restaurant or a bar sets the required fixtures (6 or 10), which drives most of the range.' },
 ];
 const KITCHENS = {
   none: { name: 'No kitchen', low: 0, high: 0, upkeep: 0, sub: 'Food comes in from your caterer' },
-  warming: { name: 'Warming kitchen', low: 62000, high: 268000, upkeep: 810, sub: 'Hold and finish food on site' },
-  commercial: { name: 'Full kitchen', low: 148000, high: 470000, upkeep: 431, sub: 'Cook on site' },
+  warming: { name: 'Warming kitchen', low: 62000, high: 268000, upkeep: 810, sub: 'Hold and finish food on site', rule: 'The city may require a hood. Ask the plan reviewer before budgeting; a hood pushes cost toward the high end.' },
+  commercial: { name: 'Full kitchen', low: 148000, high: 470000, upkeep: 431, sub: 'Cook on site', rule: 'Code requires a hood, fire suppression and a grease interceptor, which is why it costs far more than a warming kitchen.' },
 };
 const SOFTWARE = 815, SCREEN_LIFE = 8;
 const EXAMPLE = { guests: 150, keep: 50, priceInc: 25, bN: 4, bNet: 15000, bCost: 9000, eN: 2, eNet: 12000, eCost: 7000, techSave: 20000 };
@@ -333,16 +336,17 @@ function renderLooks() {
   }).join('');
   document.querySelectorAll('[data-look]').forEach(b => b.onclick = () => { S.look = b.dataset.look; renderLooks(); renderItems(); update(); });
 }
+const rule = t => t ? `<div class="rule"><b>Why the range <span class="tag">B4. Rules</span></b>${t}</div>` : '';
 function renderItems() {
   $('buildLede').textContent = isLow() ? 'This option keeps the room as it is: retire the old tech and add new screens. Tap an item to take it out.' : "We've started you on a lean renovation. Tap any item to add it or take it out.";
   $('kitchenBlock').style.display = isLow() ? 'none' : '';
   $('items').innerHTML = ITEMS.filter(shown).map(it => {
     const [a, b, sub] = itemCost(it);
-    return `<button class="choice tile ${S.on[it.id] ? 'on' : ''}" data-item="${it.id}"><span class="check">✓</span><h3>${it.name}</h3><p>${sub}</p><div class="price">${range(a, b)}</div></button>`;
+    return `<button class="choice tile ${S.on[it.id] ? 'on' : ''}" data-item="${it.id}"><span class="check">✓</span><h3>${it.name}</h3><p>${sub}</p><div class="price">${range(a, b)}</div>${rule(it.rule)}</button>`;
   }).join('');
   document.querySelectorAll('[data-item]').forEach(b => b.onclick = () => { S.on[b.dataset.item] = !S.on[b.dataset.item]; renderItems(); update(); });
   $('kitchens').innerHTML = Object.entries(KITCHENS).map(([id, k]) =>
-    `<button class="choice tile ${S.kitchen === id ? 'on' : ''}" data-k="${id}"><span class="check">✓</span><h3>${k.name}</h3><p>${k.sub}</p><div class="price">${id === 'none' ? '$0' : range(k.low, k.high)}</div></button>`).join('');
+    `<button class="choice tile ${S.kitchen === id ? 'on' : ''}" data-k="${id}"><span class="check">✓</span><h3>${k.name}</h3><p>${k.sub}</p><div class="price">${id === 'none' ? '$0' : range(k.low, k.high)}</div>${rule(k.rule)}</button>`).join('');
   document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { S.kitchen = b.dataset.k; renderItems(); update(); });
 }
 
