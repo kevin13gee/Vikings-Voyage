@@ -75,6 +75,16 @@
   .inc li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
   .inc li b { white-space: nowrap; color: #fff; font-variant-numeric: tabular-nums; }
   .inc .rule { margin-top: 6px; }
+  /* Hover underline: gold line grows left to right under the toggle label; arrow nudges */
+  .inc summary { display: inline-block; outline: none; }
+  .inc .lnk { background: linear-gradient(var(--gold), var(--gold)) no-repeat left bottom / 0% 1.5px; padding-bottom: 2px; transition: background-size .25s ease, color .2s ease; }
+  .inc .lnk::after { content: "›"; display: inline-block; margin-left: 5px; transition: transform .25s ease; }
+  .inc summary:hover .lnk, .inc summary:focus-visible .lnk { background-size: 100% 1.5px; color: #fff; }
+  .inc summary:hover .lnk::after, .inc summary:focus-visible .lnk::after { transform: translateX(3px); }
+  .inc[open] .lnk::after { transform: rotate(90deg); }
+  .inc[open] summary:hover .lnk::after { transform: rotate(90deg) translateX(1px); }
+  .inc summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 3px; }
+  @media (prefers-reduced-motion: reduce) { .inc .lnk, .inc .lnk::after { transition: none; } }
   .inc small { display: block; margin-top: 4px; color: #a99bc9; font-size: .68rem; }
   .choice:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   .cmp-row { padding: 16px 0; border-bottom: 1px solid var(--line); }
@@ -410,8 +420,8 @@ function renderLooks() {
   document.querySelectorAll('[data-look]').forEach(b => b.onclick = () => { S.look = b.dataset.look; S.picked = true; renderLooks(); renderItems(); update(); });
 }
 const srcLine = src => src ? `<div class="src">Source: ${src.map(([t, u]) => u ? `<a href="${u}" target="_blank" rel="noopener">${t}</a>` : t).join('; ')}</div>` : '';
-const rule = (t, src) => t ? `<details class="inc" data-d="rule"><summary>ⓘ Why the range <span class="tag">B4. Rules</span></summary><div class="rule">${t}${srcLine(src)}</div></details>` : '';
-const inc = (parts, note) => parts ? `<details class="inc" data-d="inc"><summary>ⓘ What's included <span class="tag">B5</span></summary><ul>${parts.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul><small>${note || 'Parts are before the 20% contingency included in the range above.'}</small></details>` : '';
+const rule = (t, src) => t ? `<details class="inc" data-d="rule"><summary><span class="lnk">ⓘ Why the range</span> <span class="tag">B4. Rules</span></summary><div class="rule">${t}${srcLine(src)}</div></details>` : '';
+const inc = (parts, note) => parts ? `<details class="inc" data-d="inc"><summary><span class="lnk">ⓘ What's included</span> <span class="tag">B5</span></summary><ul>${parts.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul><small>${note || 'Parts are before the 20% contingency included in the range above.'}</small></details>` : '';
 const toggleable = (sel, fn) => document.querySelectorAll(sel).forEach(el => {
   el.onclick = e => { if (e.target.closest('a, details')) return; fn(el); };
   el.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === el) { e.preventDefault(); fn(el); } };
