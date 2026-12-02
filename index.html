@@ -276,7 +276,7 @@
 
   <details class="math"><summary>How we do the math <span class="tag">D2. Math</span></summary>
     <ol>
-      <li>Total cost = the items in your build, low to high estimate. A contractor quote replaces both.</li>
+      <li>Total cost = the items in your build, low to high estimate. Each item's range includes a 20% contingency for unexpected costs. A contractor quote replaces both.</li>
       <li>Gameday price = increase × guests × gamedays × the share you keep. Only your share counts, or payback looks far faster than it is.</li>
       <li>Buyouts and event nights = number per year × (revenue you keep − cost to run).</li>
       <li>Added profit per year = all of the above + tech repairs you stop paying − new yearly costs (screen software about $815, kitchen upkeep, screen upkeep, caterer's bar margin).</li>
@@ -360,7 +360,7 @@ function renderLooks() {
 }
 const srcLine = src => src ? `<div class="src">Source: ${src.map(([t, u]) => u ? `<a href="${u}" target="_blank" rel="noopener">${t}</a>` : t).join('; ')}</div>` : '';
 const rule = (t, src) => t ? `<div class="rule"><b>Why the range <span class="tag">B4. Rules</span></b>${t}${srcLine(src)}</div>` : '';
-const inc = (parts, note) => parts ? `<details class="inc"><summary>ⓘ What's included <span class="tag">B5</span></summary><ul>${parts.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul><small>${note || 'Before the 20% contingency in the range above.'}</small></details>` : '';
+const inc = (parts, note) => parts ? `<details class="inc"><summary>ⓘ What's included <span class="tag">B5</span></summary><ul>${parts.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul><small>${note || 'Parts are before the 20% contingency included in the range above.'}</small></details>` : '';
 const toggleable = (sel, fn) => document.querySelectorAll(sel).forEach(el => {
   el.onclick = e => { if (e.target.closest('a, details')) return; fn(el); };
   el.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === el) { e.preventDefault(); fn(el); } };
@@ -386,7 +386,7 @@ function update() {
   const r = calc();
   const cost = range(r.low, r.high);
   $('costBig').textContent = cost;
-  $('costLbl').textContent = r.quote ? 'Your contractor quote' : r.n + ' items in your build, from our low to high estimate';
+  $('costLbl').textContent = r.quote ? 'Your contractor quote' : r.n + ' items in your build, from our low to high estimate, including a 20% contingency';
   $('addPrice').textContent = m(r.price);
   $('addBuy').textContent = m(r.buy);
   $('addEvent').textContent = m(r.ev);
