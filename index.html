@@ -48,6 +48,9 @@
 
   /* Choice cards */
   .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 30px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 30px; }
+  @media (max-width: 1100px) { .grid4 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .grid4 { grid-template-columns: 1fr; } }
   .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
   @media (max-width: 820px) { .grid2, .grid3 { grid-template-columns: 1fr; } .screen { padding: 30px 18px; } }
   .choice { background: rgba(255,255,255,.05); border: 2px solid rgba(255,255,255,.1); border-radius: 18px; padding: 24px; cursor: pointer; transition: all .2s; position: relative; color: #fff; text-align: left; font-family: inherit; }
@@ -240,8 +243,8 @@
 <section class="screen active" id="s0">
   <div class="eyebrow">Step 1 of 4 <span class="tag">A. Look</span></div>
   <h2>What should the Voyage feel like?</h2>
-  <p class="lede">Pick a full renovation look, or start small with the low investment option. You can switch at any time.</p>
-  <div class="grid3" id="looks"></div>
+  <p class="lede">Start from the room as it is today, make a small investment, or choose a full renovation look. You can switch at any time.</p>
+  <div class="grid4" id="looks"></div>
   <div class="nav"><button class="btn ghost" disabled>Back</button><button class="btn" data-go="1">Next: build your room</button></div>
 </section>
 
@@ -252,12 +255,19 @@
   <p class="lede" id="buildLede"></p>
   <div class="big"><div class="n" id="costBig"></div><div class="l" id="costLbl"></div></div>
 
+  <div class="panel" id="curPanel" style="display:none">
+    <h3>What keeping it costs you <span class="tag">B6. Current space</span></h3>
+    <p class="hint">Nothing to build, but the current setup still costs money every year. Dashed boxes are figures only you have; they start empty and nothing you type is saved.</p>
+    <div class="row"><label>Old tech repairs per year<small>The same figure as "tech repairs you'd stop paying" in step 3</small></label><div class="inp yours"><span>$</span><input type="number" id="curRepairs" min="0" step="500"></div></div>
+    <div class="row"><label>Other yearly costs of the current setup<small>For example, tech contracts. Counted as savings in any build that removes the old tech</small></label><div class="inp yours"><span>$</span><input type="number" id="curOther" min="0" step="500"></div></div>
+    <div class="row"><label>Years to look ahead<small>Used to total the cost of keeping things as they are</small></label><div class="inp"><input type="number" id="horizon" min="1" step="1" value="10"><span>yrs</span></div></div>
+  </div>
   <div class="tiles" id="items"></div>
 
   <div id="kitchenBlock"><div class="sub-h">Add a kitchen? <span class="tag">B2. Kitchen</span><small>Choose one.</small></div>
   <div class="tiles" id="kitchens"></div></div>
 
-  <div class="panel">
+  <div class="panel" id="quotePanel">
     <h3>Have a contractor quote? <span class="tag">B3. Quote</span></h3>
     <p class="hint">Enter it here and it replaces our estimate range everywhere.</p>
     <div class="row"><label>Your total quote</label><div class="inp yours"><span>$</span><input type="number" id="quote" min="0" step="1000" placeholder="optional"></div></div>
@@ -377,12 +387,12 @@
 <section class="screen" id="s4">
   <div class="eyebrow">Side by side <span class="tag">E. Compare</span></div>
   <h2>Compare the builds</h2>
-  <p class="lede">The four standard options next to each other. Bar length shows the size of each commitment, and every item keeps the same color across builds.</p>
+  <p class="lede">Keeping the room as it is, next to the four standard builds. Bar length shows the size of each commitment, and every item keeps the same color across builds.</p>
   <p class="story" id="cmpStory"></p>
   <div class="panel">
     <div id="cmpRows"></div>
     <div class="legend" id="cmpLegend" style="margin-top:18px"></div>
-    <p class="takeaway"><b>Why it matters:</b> this puts the size of each commitment side by side. The two looks cost about the same, so the identity you choose is a style decision, not a budget one. The big jump comes from add-ons like a kitchen and restroom, which raise the cost and lengthen payback without earning revenue on their own. That makes them a decision to revisit once events show the room needs them, so you can start with what's on the table now and build up from there.</p>
+    <p class="takeaway"><b>Why it matters:</b> this puts the size of each commitment side by side, starting with the cost of changing nothing. The two looks cost about the same, so the identity you choose is a style decision, not a budget one. The big jump comes from add-ons like a kitchen and restroom, which raise the cost and lengthen payback without earning revenue on their own. That makes them a decision to revisit once events show the room needs them, so you can start with what's on the table now and build up from there.</p>
     <p class="hint" style="margin-top:10px">Bars use the middle of each item's cost range (ranges include a 20% contingency). Payback uses the numbers you entered in step 3, and the full build's look follows your choice in step 1.</p>
   </div>
   <div class="nav"><button class="btn ghost" data-go="3">Back to your payback</button><button class="btn ghost" data-go="1">Change your build</button></div>
@@ -400,6 +410,7 @@
 <script>
 /* Team build-out estimates with a 20% contingency ("Build-Out Cost Ranges and Payback Steps") */
 const LOOKS = {
+  current: { name: 'Current Space', short: 'current-space', mood: '🏟️', text: 'Keep the room as it is today. Nothing to build or pay upfront, but the old tech keeps needing repairs every year.' },
   speakeasy: { name: 'Legends Speakeasy', mood: '🥃', text: 'A hidden Vikings bar behind a trophy-locker door. Low, warm light, walnut, leather and deep purple, with cocktails that each tell a piece of team history.',
     decor: [79000, 221000, 'Paneling, flooring, lighting, paint'], furn: [44000, 89000, 'Booths, lounge chairs, bar stools'],
     decorParts: [['Walnut wall paneling', '$8k–$46k'], ['Carpet tile flooring', '$18k–$44k'], ['Paint, walls and ceiling', '$3k–$5k'], ['Lighting', '$7k–$12k'], ['Installation labor', '$24k–$53k'], ['Design', '$6k–$24k'], ['Vikings signage and memorabilia', 'not priced']],
@@ -408,11 +419,13 @@ const LOOKS = {
     decor: [96000, 263000, 'Barn-wood walls, beams, iron lighting'], furn: [25000, 35000, 'Communal feast tables and benches'],
     decorParts: [['Barn-wood walls', '$12k–$36k'], ['20–40 ceiling beams', '$9k–$28k'], ['Wood-look vinyl plank flooring', '$17k–$33k'], ['Iron chandeliers and sconces', '$4k–$29k'], ['Paint, walls and ceiling', '$3k–$5k'], ['Installation labor', '$28k–$59k'], ['Design', '$7k–$29k'], ['Vikings signage and banners', 'not priced']],
     furnParts: [['Farm tables and benches (seat 172)', '$20k–$25k'], ['15 bar stools', '$1k–$4.5k']] },
-  low: { name: 'Low Investment Option', short: 'low-investment', mood: '📺', text: 'Keep the room as it is. Retire the old interactive exhibits and add new game screens and audio: a smaller first step with no construction.' },
+  low: { name: 'Low Investment Option', short: 'low-investment', mood: '📺', text: 'Keep the current layout. Retire the old interactive exhibits and add new game screens and audio: a small first step with no construction.' },
 };
+const LOOK_ORDER = ['current', 'low', 'speakeasy', 'meadhall'];
 const LOW_ITEMS = ['tech', 'screens'];
+const isCur = () => S.look === 'current';
 const isLow = () => S.look === 'low';
-const shown = it => !isLow() || LOW_ITEMS.includes(it.id);
+const shown = it => !isCur() && (!isLow() || LOW_ITEMS.includes(it.id));
 const ITEMS = [
   { id: 'bar', name: 'Built-in bar', low: 98000, high: 329000, lean: true, sub: 'The heart of the room', rule: 'Needs water and drainage near the room. A Minneapolis liquor license covers one licensee and can\'t be transferred, so the bar joins an existing stadium license or gets its own, and whoever holds it keeps the bar margin.', src: [['Minn. Stat. 340A.404, Subd. 1(a)(5)', 'https://www.revisor.mn.gov/statutes/cite/340A.404'], ['Minneapolis on-sale liquor license', '']], parts: [['Plumbing: water supply, sinks, drains', '$20k–$75k'], ['Electrical: circuits for coolers and ice machine', '$10k–$30k'], ['Bar counter, 8–12 ft', '$15k–$50k'], ['Finishes, floor and lighting', '$10k–$40k'], ['Equipment: coolers, ice bin, sinks, kegerator, ice machine', '$18k–$40k'], ['Design and engineering', '$7k–$35k'], ['Permits', '$1.6k–$4.1k']] },
   { id: 'decor', name: 'Decoration', lean: true },
@@ -435,26 +448,27 @@ const v = id => { const x = parseFloat($(id).value); return isNaN(x) ? 0 : x; };
 const blank = id => $(id).value.trim() === '';
 const m = x => (x < 0 ? '−' : '') + '$' + (Math.abs(x) >= 1e6 ? (Math.round(Math.abs(x) / 1e4) / 100).toFixed(2) + 'M' : Math.abs(x) >= 1000 ? Math.round(Math.abs(x) / 1000) + 'k' : Math.round(Math.abs(x)).toLocaleString());
 const range = (a, b) => a === b ? m(a) : m(a) + ' – ' + m(b);
-const itemCost = it => (it.id === 'decor' || it.id === 'furn') && !isLow() ? [...LOOKS[S.look][it.id], LOOKS[S.look][it.id + 'Parts']] : [it.low, it.high, it.sub, it.parts];
+const itemCost = it => (it.id === 'decor' || it.id === 'furn') && !isLow() && !isCur() ? [...LOOKS[S.look][it.id], LOOKS[S.look][it.id + 'Parts']] : [it.low, it.high, it.sub, it.parts];
 
 function calc() {
   let low = 0, high = 0, n = 0; const items = [];
   ITEMS.forEach(it => { if (shown(it) && S.on[it.id]) { const [a, b] = itemCost(it); low += a; high += b; n++; items.push([it.name, a, b]); } });
-  const kid = isLow() ? 'none' : S.kitchen, k = KITCHENS[kid]; low += k.low; high += k.high; if (kid !== 'none') { n++; items.push([k.name, k.low, k.high]); }
-  const quote = v('quote'); if (quote > 0) { low = quote; high = quote; }
+  const kid = isLow() || isCur() ? 'none' : S.kitchen, k = KITCHENS[kid]; low += k.low; high += k.high; if (kid !== 'none') { n++; items.push([k.name, k.low, k.high]); }
+  const quote = isCur() ? 0 : v('quote'); if (quote > 0) { low = quote; high = quote; }
   const price = v('priceInc') * v('guests') * v('gamedays') * v('keep') / 100;
   const perB = v('bNet') - v('bCost'), perE = v('eNet') - v('eCost');
   const buy = v('bN') * perB, ev = v('eN') * perE;
-  const save = S.on.tech ? v('techSave') : 0;
-  const yearly = (S.on.screens ? SOFTWARE : 0) + k.upkeep + v('techUpkeep') + v('barMargin');
+  const keepCost = v('techSave') + v('curOther');
+  const save = !isCur() && S.on.tech ? keepCost : 0;
+  const yearly = isCur() ? 0 : (S.on.screens ? SOFTWARE : 0) + k.upkeep + v('techUpkeep') + v('barMargin');
   const added = price + buy + ev + save - yearly;
-  return { items, low, high, n, quote: quote > 0, price, perB, perE, buy, ev, save, yearly, added };
+  return { items, low, high, n, quote: quote > 0, price, perB, perE, buy, ev, save, yearly, added, keepCost, cur: isCur(), horizon: Math.max(1, v('horizon')) };
 }
 
 function renderLooks() {
-  $('looks').innerHTML = Object.entries(LOOKS).map(([id, L]) => {
+  $('looks').innerHTML = LOOK_ORDER.map(id => [id, LOOKS[id]]).map(([id, L]) => {
     const lowItems = ITEMS.filter(i => LOW_ITEMS.includes(i.id));
-    const price = id === 'low'
+    const price = id === 'current' ? 'Upfront: $0 · yearly repairs continue' : id === 'low'
       ? 'Total: ' + range(lowItems.reduce((a, i) => a + i.low, 0), lowItems.reduce((a, i) => a + i.high, 0))
       : 'Decor and furniture: ' + range(L.decor[0] + L.furn[0], L.decor[1] + L.furn[1]);
     return `<button class="choice ${S.picked && S.look === id ? 'on' : ''}" data-look="${id}"><span class="check">✓</span><div class="mood">${L.mood}</div><h3>${L.name}</h3><p>${L.text}</p><div class="price">${price}</div></button>`;
@@ -473,8 +487,10 @@ const dKey = d => (d.parentElement.dataset.item || d.parentElement.dataset.k) + 
 function renderItems() {
   document.querySelectorAll('[data-item] details[open], [data-k] details[open]').forEach(d => OPEN.add(dKey(d)));
   document.querySelectorAll('[data-item] details:not([open]), [data-k] details:not([open])').forEach(d => OPEN.delete(dKey(d)));
-  $('buildLede').textContent = isLow() ? 'This option keeps the room as it is: retire the old tech and add new screens. Tap an item to take it out.' : "We've started you on a lean renovation. Tap any item to add it or take it out.";
-  $('kitchenBlock').style.display = isLow() ? 'none' : '';
+  $('curPanel').style.display = isCur() ? '' : 'none';
+  $('quotePanel').style.display = isCur() ? 'none' : '';
+  $('buildLede').textContent = isCur() ? 'Nothing to build. Here is what keeping the room as it is costs you each year. Change the figures to match your own.' : isLow() ? 'This option keeps the current layout: retire the old tech and add new screens. Tap an item to take it out.' : "We've started you on a lean renovation. Tap any item to add it or take it out.";
+  $('kitchenBlock').style.display = isLow() || isCur() ? 'none' : '';
   $('items').innerHTML = ITEMS.filter(shown).map(it => {
     const [a, b, sub, parts] = itemCost(it);
     return `<div role="button" tabindex="0" class="choice tile ${S.on[it.id] ? 'on' : ''}" data-item="${it.id}"><span class="check">✓</span><h3>${it.name}</h3><p>${sub}</p><div class="price">${range(a, b)}</div>${inc(parts, it.partsNote)}${rule(it.rule, it.src)}</div>`;
@@ -486,7 +502,7 @@ function renderItems() {
   document.querySelectorAll('[data-item] details, [data-k] details').forEach(d => { if (OPEN.has(dKey(d))) d.open = true; });
 }
 
-const CMP_COLORS = { bar: ['#2A1450', 0], decor: ['#5b3496', 0], furn: ['#8a62c4', 0], tech: ['#c9b6ec', 1], screens: ['#FFC62F', 1], bath: ['#e07a5f', 0], kitchen: ['#4fb0a5', 0] };
+const CMP_COLORS = { keep: ['#9e94b8', 1], bar: ['#2A1450', 0], decor: ['#5b3496', 0], furn: ['#8a62c4', 0], tech: ['#c9b6ec', 1], screens: ['#FFC62F', 1], bath: ['#e07a5f', 0], kitchen: ['#4fb0a5', 0] };
 function buildFor(kind, look) {
   const pick = ids => ITEMS.filter(i => ids.includes(i.id)).map(i => {
     const [a, b] = (i.id === 'decor' || i.id === 'furn') ? LOOKS[look][i.id] : [i.low, i.high];
@@ -499,7 +515,7 @@ function buildFor(kind, look) {
   return { items: [...lean, ...pick(['bath']), { id: 'kitchen', name: k.name, low: k.low, high: k.high }], upkeep: k.upkeep };
 }
 function renderCompare(r) {
-  const fullLook = S.look === 'low' ? 'speakeasy' : S.look;
+  const fullLook = ['low', 'current'].includes(S.look) ? 'speakeasy' : S.look;
   const builds = [
     ['Low Investment Option', 'retire old tech, add screens', buildFor('low')],
     ['Lean Legends Speakeasy', 'bar, decor, furniture, tech, screens', buildFor('lean', 'speakeasy')],
@@ -509,22 +525,28 @@ function renderCompare(r) {
     const low = b.items.reduce((s, i) => s + i.low, 0), high = b.items.reduce((s, i) => s + i.high, 0);
     return { name, sub, items: b.items, low, high, mid: (low + high) / 2, upkeep: b.upkeep };
   });
-  const maxMid = Math.max(...builds.map(b => b.mid));
-  const revenue = r.price + r.buy + r.ev, base = v('techSave') - SOFTWARE - v('techUpkeep') - v('barMargin');
+  const N = r.horizon, keepN = r.keepCost * N;
+  const maxMid = Math.max(keepN, ...builds.map(b => b.mid));
+  const revenue = r.price + r.buy + r.ev, base = r.keepCost - SOFTWARE - v('techUpkeep') - v('barMargin');
   $('cmpRows').innerHTML = builds.map(b => {
     const added = revenue + base - b.upkeep;
-    const pb = (revenue + v('techSave')) > 0 && added > 0 ? `Payback with your numbers: <b>${(b.low / added).toFixed(1)}–${(b.high / added).toFixed(1)} years</b> (${m(added)} added profit a year)` : 'Add your numbers in step 3 to see payback.';
+    const pb = (revenue + r.keepCost) > 0 && added > 0 ? `Payback with your numbers: <b>${(b.low / added).toFixed(1)}–${(b.high / added).toFixed(1)} years</b> (${m(added)} added profit a year)` : 'Add your numbers in step 3 to see payback.';
     const segs = b.items.map(i => { const mid = (i.low + i.high) / 2, w = mid / maxMid * 100, pc = Math.round(mid / b.mid * 100); const [c, dk] = CMP_COLORS[i.id];
       return `<div class="${dk ? 'dark' : ''}" style="width:${w}%;background:${c}" title="${i.name}: ${m(mid)} (${pc}% of this build)">${w >= 7 ? pc + '%' : ''}</div>`; }).join('');
     return `<div class="cmp-row"><div class="cmp-head"><h4>${b.name}<small>${b.sub}</small></h4><span class="tot">${range(b.low, b.high)}</span></div><div class="cmp-bar">${segs}</div><div class="cmp-pb">${pb}</div></div>`;
   }).join('');
+  const curRow = `<div class="cmp-row"><div class="cmp-head"><h4>Current Space<small>keep the room as it is</small></h4><span class="tot">$0 upfront</span></div><div class="cmp-bar">${keepN > 0 ? `<div class="dark" style="width:${keepN / maxMid * 100}%;background:${CMP_COLORS.keep[0]}" title="Cost of keeping it: ${m(keepN)} over ${N} years">${N}-yr cost</div>` : ''}</div><div class="cmp-pb">${keepN > 0 ? `Keeps costing about ${m(r.keepCost)} a year: <b>${m(keepN)} over ${N} years</b>, with nothing to show for it.${revenue > 0 ? ' Your sales plan adds ' + m(revenue) + ' a year here too.' : ''}` : 'Enter what keeping the room costs each year (step 2, Current Space) to see the cost of doing nothing.'}</div></div>`;
+  $('cmpRows').innerHTML = curRow + $('cmpRows').innerHTML;
   const seen = {}; builds.forEach(b => b.items.forEach(i => seen[i.id] = i.name));
+  if (keepN > 0) seen.keep = 'Cost of keeping it (' + N + ' years)';
   $('cmpLegend').innerHTML = Object.keys(CMP_COLORS).filter(id => seen[id]).map(id => [id, seen[id]]).map(([id, nm]) => `<span><i style="background:${CMP_COLORS[id][0]}"></i>${nm}</span>`).join('');
   const [lo, sp, mh, full] = builds;
-  $('cmpStory').innerHTML = `The two looks are within <b>${m(Math.abs(sp.mid - mh.mid))}</b> of each other at the middle of their ranges, so the look is a style choice, not a budget one. Adding a kitchen and restroom raises a lean build by about <b>${m(full.mid - (fullLook === 'speakeasy' ? sp.mid : mh.mid))}</b>. The low investment option costs about <b>${Math.round(lo.mid / sp.mid * 100)}%</b> of a lean build.`;
+  const doNothing = keepN > 0 ? `Keeping the room as it is costs about <b>${m(keepN)}</b> in old tech costs over ${N} years, ${keepN > lo.high ? 'more than the low investment option costs once' : 'compared with ' + range(lo.low, lo.high) + ' once for the low investment option'}. ` : '';
+  $('cmpStory').innerHTML = doNothing + `The two looks are within <b>${m(Math.abs(sp.mid - mh.mid))}</b> of each other at the middle of their ranges, so the look is a style choice, not a budget one. Adding a kitchen and restroom raises a lean build by about <b>${m(full.mid - (fullLook === 'speakeasy' ? sp.mid : mh.mid))}</b>. The low investment option costs about <b>${Math.round(lo.mid / sp.mid * 100)}%</b> of a lean build.`;
 }
 function renderLevers(r) {
   $('leverTake').style.display = 'none';
+  if (r.cur) { $('levers').innerHTML = '<p class="hint">The current space has no build cost to pay back. Compare it with the other options in Compare builds.</p>'; return; }
   if (r.added <= 0 || (r.price + r.buy + r.ev + r.save) === 0) { $('levers').innerHTML = '<p class="hint">Add your numbers in step 3 to see which change moves payback most.</p>'; return; }
   const perGuest = v('guests') * v('gamedays') * v('keep') / 100, events = v('bN') + v('eN');
   const L = [
@@ -553,8 +575,8 @@ function renderLevers(r) {
 function update() {
   const r = calc();
   const cost = range(r.low, r.high);
-  $('costBig').textContent = cost;
-  $('costLbl').textContent = r.quote ? 'Your contractor quote' : r.n + ' items in your build, from our low to high estimate, including a 20% contingency';
+  $('costBig').textContent = r.cur ? '$0 upfront' : cost;
+  $('costLbl').textContent = r.cur ? (r.keepCost > 0 ? 'Keeping it costs about ' + m(r.keepCost) + ' a year, or ' + m(r.keepCost * r.horizon) + ' over ' + r.horizon + ' years' : 'Enter what the current setup costs each year below') : r.quote ? 'Your contractor quote' : r.n + ' items in your build, from our low to high estimate, including a 20% contingency';
   $('addPrice').textContent = m(r.price);
   $('addBuy').textContent = m(r.buy);
   $('addEvent').textContent = m(r.ev);
@@ -562,11 +584,17 @@ function update() {
 
   const pbLo = r.low / r.added, pbHi = r.high / r.added, pays = r.added > 0;
   const pbTxt = !pays ? '—' : r.quote ? pbLo.toFixed(1) + ' yrs' : pbLo.toFixed(1) + '–' + pbHi.toFixed(1) + ' yrs';
-  $('sumCost').textContent = S.picked ? cost : '—'; $('sumProfit').textContent = (r.price + r.buy + r.ev + r.save) === 0 ? '—' : m(r.added); $('sumPb').textContent = S.picked ? pbTxt : '—';
+  $('sumCost').textContent = S.picked ? (r.cur ? '$0' : cost) : '—'; $('sumProfit').textContent = (r.price + r.buy + r.ev + r.save) === 0 ? '—' : m(r.added); $('sumPb').textContent = S.picked ? (r.cur ? 'n/a' : pbTxt) : '—';
 
   // Payback view
   const L = LOOKS[S.look].short || LOOKS[S.look].name;
-  if (!pays) {
+  const lowCost = range(ITEMS.filter(i => LOW_ITEMS.includes(i.id)).reduce((a, i) => a + i.low, 0), ITEMS.filter(i => LOW_ITEMS.includes(i.id)).reduce((a, i) => a + i.high, 0));
+  const sales = r.price + r.buy + r.ev;
+  if (r.cur) {
+    $('pbBig').textContent = r.keepCost > 0 ? m(r.keepCost * r.horizon) : '—';
+    $('pbLbl').textContent = r.keepCost > 0 ? 'in old tech costs over ' + r.horizon + ' years if nothing changes' : 'Enter what the current setup costs each year in step 2.';
+    $('story').innerHTML = `Keeping the room as it is costs nothing upfront${r.keepCost > 0 ? `, but you keep paying about <b>${m(r.keepCost)}</b> a year for the old tech: <span class="g">${m(r.keepCost * r.horizon)}</span> over ${r.horizon} years. For comparison, the low investment option costs <b>${lowCost}</b> once and ends those repairs` : ''}.${sales > 0 ? ` Your sales plan still adds <b>${m(sales)}</b> a year, since pricing works the same whatever you build.` : ''}`;
+  } else if (!pays) {
     $('pbBig').textContent = '—';
     $('pbLbl').textContent = 'Add a way to sell the room in step 3 to see your payback.';
     $('story').innerHTML = `Your ${L} build costs <b>${cost}</b>. Right now it isn't adding profit yet. Turn on a price increase, buyouts or event nights, and fill in your numbers.`;
@@ -584,7 +612,10 @@ function update() {
   const mids = r.items.map(([nm, a, b], i) => [nm, (a + b) / 2, COLORS[i % COLORS.length]]);
   const ctot = mids.reduce((s, x) => s + x[1], 0);
   const cp = x => Math.round(x / ctot * 100);
-  if (r.quote) {
+  if (r.cur) {
+    $('costHint').textContent = 'Nothing to build in the current space. Its cost is the yearly upkeep shown above.';
+    $('costStack').innerHTML = ''; $('costLegend').innerHTML = '';
+  } else if (r.quote) {
     $('costHint').textContent = 'You entered a contractor quote, so the split by item is hidden. Clear the quote to see it.';
     $('costStack').innerHTML = ''; $('costLegend').innerHTML = '';
   } else {
@@ -595,7 +626,7 @@ function update() {
   $('minus').textContent = r.yearly > 0 ? 'Minus ' + m(r.yearly) + ' a year in new costs (screen software, upkeep, bar margin).' : '';
   renderLevers(r);
   const w = $('lifeWarn');
-  if (pays && S.on.screens && !r.quote && pbHi > SCREEN_LIFE || pays && S.on.screens && r.quote && pbLo > SCREEN_LIFE) {
+  if (!r.cur && pays && S.on.screens && !r.quote && pbHi > SCREEN_LIFE || pays && S.on.screens && r.quote && pbLo > SCREEN_LIFE) {
     w.style.display = 'block'; w.textContent = 'Heads up: new screens last about 8–10 years at gameday use. If payback runs longer, plan to replace them before the room pays for itself.';
   } else w.style.display = 'none';
 
@@ -603,6 +634,7 @@ function update() {
   const T = Math.max(1, v('target'));
   const needLo = r.low / T, needHi = r.high / T, base = r.save - r.yearly;
   const gLo = Math.max(0, needLo - base), gHi = Math.max(0, needHi - base);
+  if (r.cur) { $('goalStory').innerHTML = 'The current space has nothing to pay back. Pick a build in step 1, or open <b>Compare builds</b> to set it against the other options.'; $('options').innerHTML = ''; return; }
   $('goalStory').innerHTML = `To pay back <b>${cost}</b> in <b>${T} years</b>, the room needs <span class="g">${range(needLo, needHi)}</span> in profit a year. ${base > 0 ? 'Tech repairs you stop paying cover ' + m(base) + ' of that, so you need to sell <b>' + range(gLo, gHi) + '</b> more.' : 'Here is what it takes to get there:'}`;
   const perGuest = v('guests') * v('gamedays') * v('keep') / 100;
   const opt = (ic, label, ok, lo, hi, f, note, fix) => `<div class="option"><div class="ic">${ic}</div><div class="n">${ok ? (lo === hi ? f(lo) : f(lo) + '–' + f(hi)) : '—'}</div><div class="what">${label}</div><p>${ok ? note : fix}</p></div>`;
@@ -631,7 +663,9 @@ document.querySelectorAll('.step-btn').forEach(b => b.onclick = () => go(+b.data
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(+b.dataset.go));
 document.querySelectorAll('.switch button').forEach(b => b.onclick = () => setMode(b.dataset.m));
 document.querySelectorAll('input').forEach(el => el.addEventListener('input', update));
-$('exampleBtn').onclick = () => { Object.entries(EXAMPLE).forEach(([k, x]) => $(k).value = x); update(); };
+$('curRepairs').addEventListener('input', () => { $('techSave').value = $('curRepairs').value; update(); });
+$('techSave').addEventListener('input', () => { $('curRepairs').value = $('techSave').value; });
+$('exampleBtn').onclick = () => { Object.entries(EXAMPLE).forEach(([k, x]) => $(k).value = x); $('curRepairs').value = $('techSave').value; update(); };
 // Reset: put every choice and number back to how the page first loads, then return to step 1
 const START_S = JSON.parse(JSON.stringify(S));
 let START_INPUTS = [];
