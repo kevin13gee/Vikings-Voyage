@@ -87,6 +87,17 @@
   .cmp-bar div.dark { color: var(--purple-dk); }
   .cmp-pb { margin-top: 8px; font-size: .88rem; color: var(--muted); }
   .cmp-pb b { color: var(--purple-dk); }
+  .lev { display: grid; grid-template-columns: minmax(180px, 1.2fr) 2fr auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .lev:last-child { border-bottom: none; }
+  .lev .what { font-weight: 700; font-size: .95rem; color: var(--purple-dk); }
+  .lev .what small { display: block; font-weight: 400; color: var(--muted); font-size: .78rem; margin-top: 2px; }
+  .lev .track { height: 14px; background: #f1eef7; border-radius: 7px; overflow: hidden; }
+  .lev .fill { height: 100%; background: var(--purple-lt); border-radius: 7px; }
+  .lev.top .fill { background: var(--gold); }
+  .lev .yrs { font-weight: 900; color: var(--purple-dk); white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; min-width: 120px; }
+  .lev .yrs small { display: block; font-weight: 600; color: var(--muted); font-size: .72rem; }
+  .lev .best { display: inline-block; margin-left: 6px; font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: var(--gold); color: var(--purple-dk); border-radius: 4px; padding: 1px 6px; vertical-align: middle; }
+  @media (max-width: 700px) { .lev { grid-template-columns: 1fr auto; } .lev .track { grid-column: 1 / -1; grid-row: 2; } }
   .rule .tag { margin-left: 6px; white-space: nowrap; }
   .rule b { color: var(--gold-soft); display: flex; align-items: center; flex-wrap: nowrap; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
   .sub-h { margin-top: 36px; font-size: 1.05rem; font-weight: 800; }
@@ -276,6 +287,11 @@
       <div class="legend" id="legend"></div>
       <p class="minus" id="minus"></p>
     </div>
+    <div class="panel">
+      <h3>What moves your payback most <span class="tag">D3. Levers</span></h3>
+      <p class="hint">Each row adds one change to the plan you entered and shows how many years it takes off your payback, at our low and high cost estimate.</p>
+      <div id="levers"></div>
+    </div>
     <div class="warn" id="lifeWarn" style="display:none"></div>
   </div>
 
@@ -444,6 +460,21 @@ function renderCompare(r) {
   const [lo, sp, mh, full] = builds;
   $('cmpStory').innerHTML = `The two looks are within <b>${m(Math.abs(sp.mid - mh.mid))}</b> of each other at the middle of their ranges, so the look is a style choice, not a budget one. Adding a kitchen and restroom raises a lean build by about <b>${m(full.mid - (fullLook === 'speakeasy' ? sp.mid : mh.mid))}</b>. The low investment option costs about <b>${Math.round(lo.mid / sp.mid * 100)}%</b> of a lean build.`;
 }
+function renderLevers(r) {
+  if (r.added <= 0 || (r.price + r.buy + r.ev + r.save) === 0) { $('levers').innerHTML = '<p class="hint">Add your numbers in step 3 to see which change moves payback most.</p>'; return; }
+  const perGuest = v('guests') * v('gamedays') * v('keep') / 100, events = v('bN') + v('eN');
+  const L = [
+    ['+1 buyout a year', r.perB > 0 ? r.perB : 0, r.perB > 0 ? `${m(r.perB)} profit each` : 'Add buyout revenue and cost in step 3'],
+    ['+1 event night a year', r.perE > 0 ? r.perE : 0, r.perE > 0 ? `${m(r.perE)} profit each` : 'Add event revenue and cost in step 3'],
+    ['+$10 per gameday guest', perGuest * 10, perGuest > 0 ? `${m(perGuest * 10)} a year at ${v('keep')}% kept` : 'Add guests and the share you keep in step 3'],
+    ['+$1,000 profit per event', 1000 * events, events > 0 ? `Better catering terms across ${events} events a year` : 'Turn on buyouts or event nights first'],
+  ].map(([label, gain, note]) => {
+    const sLo = gain > 0 ? r.low / r.added - r.low / (r.added + gain) : 0, sHi = gain > 0 ? r.high / r.added - r.high / (r.added + gain) : 0;
+    return { label, gain, note, sLo, sHi };
+  }).sort((a, b) => b.sHi - a.sHi);
+  const max = Math.max(0.0001, ...L.map(x => x.sHi));
+  $('levers').innerHTML = L.map((x, i) => `<div class="lev ${i === 0 && x.gain > 0 ? 'top' : ''}"><div class="what">${x.label}${i === 0 && x.gain > 0 ? '<span class="best">Biggest lever</span>' : ''}<small>${x.note}</small></div><div class="track"><div class="fill" style="width:${x.sHi / max * 100}%"></div></div><div class="yrs">${x.gain > 0 ? (r.quote ? x.sLo.toFixed(1) : x.sLo.toFixed(1) + '–' + x.sHi.toFixed(1)) + ' yrs' : '—'}<small>${x.gain > 0 ? 'faster payback' : ''}</small></div></div>`).join('');
+}
 function update() {
   const r = calc();
   const cost = range(r.low, r.high);
@@ -486,6 +517,7 @@ function update() {
     $('costLegend').innerHTML = mids.length ? mids.map(x => `<span><i style="background:${x[2]}"></i>${x[0]} <b>${m(x[1])}</b> <em>(${cp(x[1])}%)</em></span>`).join('') : '<span style="color:var(--muted)">No items in your build yet.</span>';
   }
   $('minus').textContent = r.yearly > 0 ? 'Minus ' + m(r.yearly) + ' a year in new costs (screen software, upkeep, bar margin).' : '';
+  renderLevers(r);
   const w = $('lifeWarn');
   if (pays && S.on.screens && !r.quote && pbHi > SCREEN_LIFE || pays && S.on.screens && r.quote && pbLo > SCREEN_LIFE) {
     w.style.display = 'block'; w.textContent = 'Heads up: new screens last about 8–10 years at gameday use. If payback runs longer, plan to replace them before the room pays for itself.';
