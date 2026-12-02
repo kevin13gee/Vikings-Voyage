@@ -243,6 +243,12 @@
     <div class="big"><div class="n" id="pbBig"></div><div class="l" id="pbLbl"></div></div>
     <p class="story" id="story"></p>
     <div class="panel">
+      <h3>What your build costs <span class="tag">D0. Cost mix</span></h3>
+      <p class="hint" id="costHint"></p>
+      <div class="stack" id="costStack"></div>
+      <div class="legend" id="costLegend"></div>
+    </div>
+    <div class="panel">
       <h3>Where your added profit comes from <span class="tag">D1. Breakdown</span></h3>
       <div class="stack" id="stack"></div>
       <div class="legend" id="legend"></div>
@@ -304,7 +310,7 @@ const KITCHENS = {
   commercial: { name: 'Full kitchen', low: 148000, high: 470000, upkeep: 431, sub: 'Cook on site', rule: 'Code requires a hood, fire suppression and a grease interceptor, which is why it costs far more than a warming kitchen.' },
 };
 const SOFTWARE = 815, SCREEN_LIFE = 8;
-const EXAMPLE = { guests: 150, keep: 50, priceInc: 25, bN: 4, bNet: 15000, bCost: 9000, eN: 2, eNet: 12000, eCost: 7000, techSave: 20000 };
+const EXAMPLE = { guests: 150, keep: 50, priceInc: 20, bN: 4, bNet: 10000, bCost: 6000, eN: 2, eNet: 8000, eCost: 5000, techSave: 20000 };
 
 const S = { look: 'speakeasy', on: Object.fromEntries(ITEMS.map(i => [i.id, i.lean])), kitchen: 'none', mode: 'payback', step: 0 };
 const $ = id => document.getElementById(id);
@@ -315,9 +321,9 @@ const range = (a, b) => a === b ? m(a) : m(a) + ' – ' + m(b);
 const itemCost = it => (it.id === 'decor' || it.id === 'furn') && !isLow() ? LOOKS[S.look][it.id] : [it.low, it.high, it.sub];
 
 function calc() {
-  let low = 0, high = 0, n = 0;
-  ITEMS.forEach(it => { if (shown(it) && S.on[it.id]) { const [a, b] = itemCost(it); low += a; high += b; n++; } });
-  const kid = isLow() ? 'none' : S.kitchen, k = KITCHENS[kid]; low += k.low; high += k.high; if (kid !== 'none') n++;
+  let low = 0, high = 0, n = 0; const items = [];
+  ITEMS.forEach(it => { if (shown(it) && S.on[it.id]) { const [a, b] = itemCost(it); low += a; high += b; n++; items.push([it.name, a, b]); } });
+  const kid = isLow() ? 'none' : S.kitchen, k = KITCHENS[kid]; low += k.low; high += k.high; if (kid !== 'none') { n++; items.push([k.name, k.low, k.high]); }
   const quote = v('quote'); if (quote > 0) { low = quote; high = quote; }
   const price = v('priceInc') * v('guests') * v('gamedays') * v('keep') / 100;
   const perB = v('bNet') - v('bCost'), perE = v('eNet') - v('eCost');
@@ -325,7 +331,7 @@ function calc() {
   const save = S.on.tech ? v('techSave') : 0;
   const yearly = (S.on.screens ? SOFTWARE : 0) + k.upkeep + v('techUpkeep') + v('barMargin');
   const added = price + buy + ev + save - yearly;
-  return { low, high, n, quote: quote > 0, price, perB, perE, buy, ev, save, yearly, added };
+  return { items, low, high, n, quote: quote > 0, price, perB, perE, buy, ev, save, yearly, added };
 }
 
 function renderLooks() {
@@ -381,6 +387,18 @@ function update() {
   const pct = x => Math.round(x / tot * 100);
   $('stack').innerHTML = parts.map(p => `<div class="${p[2] === 'var(--c1)' ? 'dark' : ''}" style="width:${p[1] / tot * 100}%;background:${p[2]}" title="${p[0]}: ${pct(p[1])}%">${pct(p[1]) >= 7 ? pct(p[1]) + '%' : ''}</div>`).join('');
   $('legend').innerHTML = parts.length ? parts.map(p => `<span><i style="background:${p[2]}"></i>${p[0]} <b>${m(p[1])}</b> <em>(${pct(p[1])}%)</em></span>`).join('') : '<span style="color:var(--muted)">Nothing yet. Turn on a way to sell the room in step 3.</span>';
+  const COLORS = ['#2A1450', '#5b3496', '#8a62c4', '#b49ae0', '#3f2470', '#7a55b5', '#d4c4f0'];
+  const mids = r.items.map(([nm, a, b], i) => [nm, (a + b) / 2, COLORS[i % COLORS.length]]);
+  const ctot = mids.reduce((s, x) => s + x[1], 0);
+  const cp = x => Math.round(x / ctot * 100);
+  if (r.quote) {
+    $('costHint').textContent = 'You entered a contractor quote, so the split by item is hidden. Clear the quote to see it.';
+    $('costStack').innerHTML = ''; $('costLegend').innerHTML = '';
+  } else {
+    $('costHint').textContent = 'Each item\u2019s share of your build, using the middle of its cost range.';
+    $('costStack').innerHTML = mids.map(x => `<div class="${['#b49ae0', '#d4c4f0'].includes(x[2]) ? 'dark' : ''}" style="width:${x[1] / ctot * 100}%;background:${x[2]}" title="${x[0]}: ${cp(x[1])}%">${cp(x[1]) >= 7 ? cp(x[1]) + '%' : ''}</div>`).join('');
+    $('costLegend').innerHTML = mids.length ? mids.map(x => `<span><i style="background:${x[2]}"></i>${x[0]} <b>${m(x[1])}</b> <em>(${cp(x[1])}%)</em></span>`).join('') : '<span style="color:var(--muted)">No items in your build yet.</span>';
+  }
   $('minus').textContent = r.yearly > 0 ? 'Minus ' + m(r.yearly) + ' a year in new costs (screen software, upkeep, bar margin).' : '';
   const w = $('lifeWarn');
   if (pays && S.on.screens && !r.quote && pbHi > SCREEN_LIFE || pays && S.on.screens && r.quote && pbLo > SCREEN_LIFE) {
