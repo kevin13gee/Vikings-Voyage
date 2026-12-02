@@ -179,6 +179,12 @@
   .summary { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(18,10,34,.96); border-top: 1px solid rgba(255,198,47,.35); backdrop-filter: blur(6px); display: flex; justify-content: center; gap: clamp(16px, 5vw, 64px); padding: 12px 20px; z-index: 20; }
   .summary div { text-align: center; }
   .summary .v { font-size: 1.25rem; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
+  .summary { align-items: center; }
+  .sum-reset { background: none; border: 1.5px solid rgba(255,198,47,.55); color: var(--gold); font: inherit; font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 8px 14px; border-radius: 999px; cursor: pointer; transition: background .2s, color .2s; white-space: nowrap; }
+  .sum-reset span { display: inline-block; transition: transform .35s ease; }
+  .sum-reset:hover, .sum-reset:focus-visible { background: var(--gold); color: var(--purple-dk); outline: none; }
+  .sum-reset:hover span { transform: rotate(-180deg); }
+  @media (prefers-reduced-motion: reduce) { .sum-reset span { transition: none; } }
   .summary .k { font-size: .68rem; font-weight: 700; color: var(--gold); letter-spacing: .08em; text-transform: uppercase; }
   .foot { text-align: center; color: #7d70a0; font-size: .78rem; padding: 10px; }
   .foot a { color: #a99bc9; cursor: pointer; }
@@ -353,6 +359,7 @@
   <div><div class="v" id="sumCost"></div><div class="k">Your build</div></div>
   <div><div class="v" id="sumProfit"></div><div class="k">Added profit / yr</div></div>
   <div><div class="v" id="sumPb"></div><div class="k">Payback</div></div>
+  <button class="sum-reset" id="resetAll" type="button" title="Clear every choice and number and go back to step 1"><span aria-hidden="true">↺</span> Reset</button>
 </div>
 
 <script>
@@ -589,10 +596,25 @@ document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(+b.data
 document.querySelectorAll('.switch button').forEach(b => b.onclick = () => setMode(b.dataset.m));
 document.querySelectorAll('input').forEach(el => el.addEventListener('input', update));
 $('exampleBtn').onclick = () => { Object.entries(EXAMPLE).forEach(([k, x]) => $(k).value = x); update(); };
-$('startOver').onclick = () => location.reload();
+// Reset: put every choice and number back to how the page first loads, then return to step 1
+const START_S = JSON.parse(JSON.stringify(S));
+let START_INPUTS = [];
+function resetAll() {
+  Object.keys(S).forEach(k => delete S[k]);
+  Object.assign(S, JSON.parse(JSON.stringify(START_S)));
+  START_INPUTS.forEach(([el, v]) => { el.value = v; });
+  document.querySelectorAll('details[open]').forEach(d => { d.open = false; });
+  OPEN.clear();
+  setMode('payback');
+  renderLooks(); renderItems(); update();
+  go(0);
+}
+$('resetAll').onclick = resetAll;
+$('startOver').onclick = resetAll;
 $('tagToggle').onclick = () => { document.body.classList.toggle('no-tags'); $('tagToggle').textContent = document.body.classList.contains('no-tags') ? 'Show tags' : 'Hide tags'; };
 const _update = update; update = function () { _update(); renderCompare(calc()); };
 renderLooks(); renderItems(); update();
+START_INPUTS = [...document.querySelectorAll('input')].map(el => [el, el.value]);
 </script>
 </body>
 </html>
