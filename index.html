@@ -180,7 +180,8 @@
   .summary div { text-align: center; }
   .summary .v { font-size: 1.25rem; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
   .summary { align-items: center; }
-  .sum-reset { background: none; border: 1.5px solid rgba(255,198,47,.55); color: var(--gold); font: inherit; font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 8px 14px; border-radius: 999px; cursor: pointer; transition: background .2s, color .2s; white-space: nowrap; }
+  .sum-reset { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); background: none; border: 1px solid rgba(255,198,47,.5); color: var(--gold); font: inherit; font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; cursor: pointer; transition: background .2s, color .2s; white-space: nowrap; }
+  @media (max-width: 640px) { .summary { justify-content: flex-start; padding-right: 84px; gap: 14px; } .sum-reset { right: 10px; } }
   .sum-reset span { display: inline-block; transition: transform .35s ease; }
   .sum-reset:hover, .sum-reset:focus-visible { background: var(--gold); color: var(--purple-dk); outline: none; }
   .sum-reset:hover span { transform: rotate(-180deg); }
