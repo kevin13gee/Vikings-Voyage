@@ -76,6 +76,17 @@
   .inc li b { white-space: nowrap; color: #fff; font-variant-numeric: tabular-nums; }
   .inc small { display: block; margin-top: 4px; color: #a99bc9; font-size: .68rem; }
   .choice:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .cmp-row { padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .cmp-row:last-child { border-bottom: none; }
+  .cmp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .cmp-head h4 { font-size: 1.05rem; font-weight: 800; color: var(--purple-dk); }
+  .cmp-head h4 small { font-weight: 500; color: var(--muted); font-size: .8rem; margin-left: 6px; }
+  .cmp-head .tot { font-weight: 900; color: var(--purple-dk); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+  .cmp-bar { display: flex; height: 34px; border-radius: 10px; overflow: hidden; background: #f1eef7; }
+  .cmp-bar div { height: 100%; display: flex; align-items: center; justify-content: center; font-size: .78rem; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; }
+  .cmp-bar div.dark { color: var(--purple-dk); }
+  .cmp-pb { margin-top: 8px; font-size: .88rem; color: var(--muted); }
+  .cmp-pb b { color: var(--purple-dk); }
   .rule .tag { margin-left: 6px; white-space: nowrap; }
   .rule b { color: var(--gold-soft); display: flex; align-items: center; flex-wrap: nowrap; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
   .sub-h { margin-top: 36px; font-size: 1.05rem; font-weight: 800; }
@@ -163,6 +174,7 @@
     <button class="step-btn" data-s="1"><b>2</b>Build your room</button>
     <button class="step-btn" data-s="2"><b>3</b>How you'll sell it</button>
     <button class="step-btn" data-s="3"><b>4</b>Your payback</button>
+    <button class="step-btn" data-s="4"><b>+</b>Compare builds</button>
   </div>
 </div>
 
@@ -283,7 +295,20 @@
       <li>Payback = total cost ÷ added profit per year. A goal runs it backward: cost ÷ years = profit you need.</li>
     </ol>
   </details>
-  <div class="nav"><button class="btn ghost" data-go="2">Back</button><button class="btn ghost" id="startOver">Start over</button></div>
+  <div class="nav"><button class="btn ghost" data-go="2">Back</button><span style="display:flex;gap:10px"><button class="btn ghost" id="startOver">Start over</button><button class="btn" data-go="4">Compare builds</button></span></div>
+</section>
+
+<section class="screen" id="s4">
+  <div class="eyebrow">Side by side <span class="tag">E. Compare</span></div>
+  <h2>Compare the builds</h2>
+  <p class="lede">The four standard options next to each other. Bar length shows the size of each commitment, and every item keeps the same color across builds.</p>
+  <p class="story" id="cmpStory"></p>
+  <div class="panel">
+    <div id="cmpRows"></div>
+    <div class="legend" id="cmpLegend" style="margin-top:18px"></div>
+    <p class="hint" style="margin-top:10px">Bars use the middle of each item's cost range (ranges include a 20% contingency). Payback uses the numbers you entered in step 3, and the full build's look follows your choice in step 1.</p>
+  </div>
+  <div class="nav"><button class="btn ghost" data-go="3">Back to your payback</button><button class="btn ghost" data-go="1">Change your build</button></div>
 </section>
 
 <div class="foot">Section tags (A, B, C…) are for team review. <a id="tagToggle">Hide tags</a></div>
@@ -330,7 +355,7 @@ const S = { look: 'speakeasy', on: Object.fromEntries(ITEMS.map(i => [i.id, i.le
 const $ = id => document.getElementById(id);
 const v = id => { const x = parseFloat($(id).value); return isNaN(x) ? 0 : x; };
 const blank = id => $(id).value.trim() === '';
-const m = x => (x < 0 ? '−' : '') + '$' + (Math.abs(x) >= 1e6 ? (Math.abs(x) / 1e6).toFixed(2) + 'M' : Math.abs(x) >= 1000 ? Math.round(Math.abs(x) / 1000) + 'k' : Math.round(Math.abs(x)).toLocaleString());
+const m = x => (x < 0 ? '−' : '') + '$' + (Math.abs(x) >= 1e6 ? (Math.round(Math.abs(x) / 1e4) / 100).toFixed(2) + 'M' : Math.abs(x) >= 1000 ? Math.round(Math.abs(x) / 1000) + 'k' : Math.round(Math.abs(x)).toLocaleString());
 const range = (a, b) => a === b ? m(a) : m(a) + ' – ' + m(b);
 const itemCost = it => (it.id === 'decor' || it.id === 'furn') && !isLow() ? [...LOOKS[S.look][it.id], LOOKS[S.look][it.id + 'Parts']] : [it.low, it.high, it.sub, it.parts];
 
@@ -382,6 +407,43 @@ function renderItems() {
   document.querySelectorAll('[data-item] details, [data-k] details').forEach(d => { if (OPEN.has(d.parentElement.dataset.item || d.parentElement.dataset.k)) d.open = true; });
 }
 
+const CMP_COLORS = { bar: ['#2A1450', 0], decor: ['#5b3496', 0], furn: ['#8a62c4', 0], tech: ['#c9b6ec', 1], screens: ['#FFC62F', 1], bath: ['#e07a5f', 0], kitchen: ['#4fb0a5', 0] };
+function buildFor(kind, look) {
+  const pick = ids => ITEMS.filter(i => ids.includes(i.id)).map(i => {
+    const [a, b] = (i.id === 'decor' || i.id === 'furn') ? LOOKS[look][i.id] : [i.low, i.high];
+    return { id: i.id, name: i.name, low: a, high: b };
+  });
+  if (kind === 'low') return { items: pick(['tech', 'screens']), upkeep: 0 };
+  const lean = pick(['bar', 'decor', 'furn', 'tech', 'screens']);
+  if (kind === 'lean') return { items: lean, upkeep: 0 };
+  const k = KITCHENS.warming;
+  return { items: [...lean, ...pick(['bath']), { id: 'kitchen', name: k.name, low: k.low, high: k.high }], upkeep: k.upkeep };
+}
+function renderCompare(r) {
+  const fullLook = S.look === 'low' ? 'speakeasy' : S.look;
+  const builds = [
+    ['Low Investment Option', 'retire old tech, add screens', buildFor('low')],
+    ['Lean Legends Speakeasy', 'bar, decor, furniture, tech, screens', buildFor('lean', 'speakeasy')],
+    ['Lean Mead Hall', 'bar, decor, furniture, tech, screens', buildFor('lean', 'meadhall')],
+    ['Full build (' + LOOKS[fullLook].name + ')', 'lean plus warming kitchen and restroom', buildFor('full', fullLook)],
+  ].map(([name, sub, b]) => {
+    const low = b.items.reduce((s, i) => s + i.low, 0), high = b.items.reduce((s, i) => s + i.high, 0);
+    return { name, sub, items: b.items, low, high, mid: (low + high) / 2, upkeep: b.upkeep };
+  });
+  const maxMid = Math.max(...builds.map(b => b.mid));
+  const revenue = r.price + r.buy + r.ev, base = v('techSave') - SOFTWARE - v('techUpkeep') - v('barMargin');
+  $('cmpRows').innerHTML = builds.map(b => {
+    const added = revenue + base - b.upkeep;
+    const pb = (revenue + v('techSave')) > 0 && added > 0 ? `Payback with your numbers: <b>${(b.low / added).toFixed(1)}–${(b.high / added).toFixed(1)} years</b> (${m(added)} added profit a year)` : 'Add your numbers in step 3 to see payback.';
+    const segs = b.items.map(i => { const mid = (i.low + i.high) / 2, w = mid / maxMid * 100, pc = Math.round(mid / b.mid * 100); const [c, dk] = CMP_COLORS[i.id];
+      return `<div class="${dk ? 'dark' : ''}" style="width:${w}%;background:${c}" title="${i.name}: ${m(mid)} (${pc}% of this build)">${w >= 7 ? pc + '%' : ''}</div>`; }).join('');
+    return `<div class="cmp-row"><div class="cmp-head"><h4>${b.name}<small>${b.sub}</small></h4><span class="tot">${range(b.low, b.high)}</span></div><div class="cmp-bar">${segs}</div><div class="cmp-pb">${pb}</div></div>`;
+  }).join('');
+  const seen = {}; builds.forEach(b => b.items.forEach(i => seen[i.id] = i.name));
+  $('cmpLegend').innerHTML = Object.keys(CMP_COLORS).filter(id => seen[id]).map(id => [id, seen[id]]).map(([id, nm]) => `<span><i style="background:${CMP_COLORS[id][0]}"></i>${nm}</span>`).join('');
+  const [lo, sp, mh, full] = builds;
+  $('cmpStory').innerHTML = `The two looks are within <b>${m(Math.abs(sp.mid - mh.mid))}</b> of each other at the middle of their ranges, so the look is a style choice, not a budget one. Adding a kitchen and restroom raises a lean build by about <b>${m(full.mid - (fullLook === 'speakeasy' ? sp.mid : mh.mid))}</b>. The low investment option costs about <b>${Math.round(lo.mid / sp.mid * 100)}%</b> of a lean build.`;
+}
 function update() {
   const r = calc();
   const cost = range(r.low, r.high);
@@ -444,6 +506,7 @@ function update() {
 
 function go(s) {
   S.step = s;
+  if (s === 4) renderCompare(calc());
   document.querySelectorAll('.screen').forEach((el, i) => el.classList.toggle('active', i === s));
   document.querySelectorAll('.step-btn').forEach((b, i) => { b.classList.toggle('active', i === s); b.classList.toggle('done', i < s); });
   window.scrollTo(0, 0);
@@ -463,6 +526,7 @@ document.querySelectorAll('input').forEach(el => el.addEventListener('input', up
 $('exampleBtn').onclick = () => { Object.entries(EXAMPLE).forEach(([k, x]) => $(k).value = x); update(); };
 $('startOver').onclick = () => location.reload();
 $('tagToggle').onclick = () => { document.body.classList.toggle('no-tags'); $('tagToggle').textContent = document.body.classList.contains('no-tags') ? 'Show tags' : 'Hide tags'; };
+const _update = update; update = function () { _update(); renderCompare(calc()); };
 renderLooks(); renderItems(); update();
 </script>
 </body>
