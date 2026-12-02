@@ -74,6 +74,7 @@
   .inc ul { list-style: none; margin-top: 6px; }
   .inc li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
   .inc li b { white-space: nowrap; color: #fff; font-variant-numeric: tabular-nums; }
+  .inc .rule { margin-top: 6px; }
   .inc small { display: block; margin-top: 4px; color: #a99bc9; font-size: .68rem; }
   .choice:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   .cmp-row { padding: 16px 0; border-bottom: 1px solid var(--line); }
@@ -409,16 +410,17 @@ function renderLooks() {
   document.querySelectorAll('[data-look]').forEach(b => b.onclick = () => { S.look = b.dataset.look; S.picked = true; renderLooks(); renderItems(); update(); });
 }
 const srcLine = src => src ? `<div class="src">Source: ${src.map(([t, u]) => u ? `<a href="${u}" target="_blank" rel="noopener">${t}</a>` : t).join('; ')}</div>` : '';
-const rule = (t, src) => t ? `<div class="rule"><b>Why the range <span class="tag">B4. Rules</span></b>${t}${srcLine(src)}</div>` : '';
-const inc = (parts, note) => parts ? `<details class="inc"><summary>ⓘ What's included <span class="tag">B5</span></summary><ul>${parts.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul><small>${note || 'Parts are before the 20% contingency included in the range above.'}</small></details>` : '';
+const rule = (t, src) => t ? `<details class="inc" data-d="rule"><summary>ⓘ Why the range <span class="tag">B4. Rules</span></summary><div class="rule">${t}${srcLine(src)}</div></details>` : '';
+const inc = (parts, note) => parts ? `<details class="inc" data-d="inc"><summary>ⓘ What's included <span class="tag">B5</span></summary><ul>${parts.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul><small>${note || 'Parts are before the 20% contingency included in the range above.'}</small></details>` : '';
 const toggleable = (sel, fn) => document.querySelectorAll(sel).forEach(el => {
   el.onclick = e => { if (e.target.closest('a, details')) return; fn(el); };
   el.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === el) { e.preventDefault(); fn(el); } };
 });
 const OPEN = new Set();
+const dKey = d => (d.parentElement.dataset.item || d.parentElement.dataset.k) + ':' + d.dataset.d;
 function renderItems() {
-  document.querySelectorAll('[data-item] details[open], [data-k] details[open]').forEach(d => OPEN.add(d.parentElement.dataset.item || d.parentElement.dataset.k));
-  document.querySelectorAll('[data-item] details:not([open]), [data-k] details:not([open])').forEach(d => OPEN.delete(d.parentElement.dataset.item || d.parentElement.dataset.k));
+  document.querySelectorAll('[data-item] details[open], [data-k] details[open]').forEach(d => OPEN.add(dKey(d)));
+  document.querySelectorAll('[data-item] details:not([open]), [data-k] details:not([open])').forEach(d => OPEN.delete(dKey(d)));
   $('buildLede').textContent = isLow() ? 'This option keeps the room as it is: retire the old tech and add new screens. Tap an item to take it out.' : "We've started you on a lean renovation. Tap any item to add it or take it out.";
   $('kitchenBlock').style.display = isLow() ? 'none' : '';
   $('items').innerHTML = ITEMS.filter(shown).map(it => {
@@ -429,7 +431,7 @@ function renderItems() {
   $('kitchens').innerHTML = Object.entries(KITCHENS).map(([id, k]) =>
     `<div role="button" tabindex="0" class="choice tile ${S.kitchen === id ? 'on' : ''}" data-k="${id}"><span class="check">✓</span><h3>${k.name}</h3><p>${k.sub}</p><div class="price">${id === 'none' ? '$0' : range(k.low, k.high)}</div>${inc(k.parts)}${rule(k.rule, k.src)}</div>`).join('');
   toggleable('[data-k]', b => { S.kitchen = b.dataset.k; renderItems(); update(); });
-  document.querySelectorAll('[data-item] details, [data-k] details').forEach(d => { if (OPEN.has(d.parentElement.dataset.item || d.parentElement.dataset.k)) d.open = true; });
+  document.querySelectorAll('[data-item] details, [data-k] details').forEach(d => { if (OPEN.has(dKey(d))) d.open = true; });
 }
 
 const CMP_COLORS = { bar: ['#2A1450', 0], decor: ['#5b3496', 0], furn: ['#8a62c4', 0], tech: ['#c9b6ec', 1], screens: ['#FFC62F', 1], bath: ['#e07a5f', 0], kitchen: ['#4fb0a5', 0] };
