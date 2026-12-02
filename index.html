@@ -98,6 +98,7 @@
   .lev .yrs small { display: block; font-weight: 600; color: var(--muted); font-size: .72rem; }
   .lev .best { display: inline-block; margin-left: 6px; font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: var(--gold); color: var(--purple-dk); border-radius: 4px; padding: 1px 6px; vertical-align: middle; }
   @media (max-width: 700px) { .lev { grid-template-columns: 1fr auto; } .lev .track { grid-column: 1 / -1; grid-row: 2; } }
+  .pb-note { color: #a99bc9; font-size: .88rem; line-height: 1.5; max-width: 760px; margin-top: 10px; padding-left: 12px; border-left: 3px solid rgba(255,198,47,.5); }
   .rule .tag { margin-left: 6px; white-space: nowrap; }
   .rule b { color: var(--gold-soft); display: flex; align-items: center; flex-wrap: nowrap; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
   .sub-h { margin-top: 36px; font-size: 1.05rem; font-weight: 800; }
@@ -228,7 +229,7 @@
     <div class="lever" style="--c: var(--c1)">
       <div class="ic">🎟️</div><h3>Raise the gameday price <span class="tag">C1</span></h3>
       <p class="hint">Charge each gameday guest a little more for the new room.</p>
-      <div class="row"><label>Increase per guest</label><div class="inp"><span>$</span><input type="number" id="priceInc" min="0" step="5" value="0"></div></div>
+      <div class="row"><label>Increase per guest<small>Use a season average; matchup pricing varies game to game</small></label><div class="inp"><span>$</span><input type="number" id="priceInc" min="0" step="5" value="0"></div></div>
       <div class="adds">Adds per year<b id="addPrice">$0</b></div>
     </div>
     <div class="lever" style="--c: var(--c2)">
@@ -275,6 +276,7 @@
   <div id="paybackView">
     <div class="big"><div class="n" id="pbBig"></div><div class="l" id="pbLbl"></div></div>
     <p class="story" id="story"></p>
+    <p class="pb-note">Payback assumes the same price per guest every game. Prices for high-level matchups change once the season schedule is released, so payback can run faster or slower year to year. Enter a season-average price for the best estimate.</p>
     <div class="panel">
       <h3>What your build costs <span class="tag">D0. Cost mix</span></h3>
       <p class="hint" id="costHint"></p>
@@ -308,6 +310,7 @@
       <li>Gameday price = increase × guests × gamedays × the share you keep. Only your share counts, or payback looks far faster than it is.</li>
       <li>Buyouts and event nights = number per year × (revenue you keep − cost to run).</li>
       <li>Added profit per year = all of the above + tech repairs you stop paying − new yearly costs (screen software about $815, kitchen upkeep, screen upkeep, caterer's bar margin).</li>
+      <li>Payback assumes the same price per guest every game. Prices for high-level matchups change once the season schedule is released, so payback can run faster or slower year to year. Enter a season-average price for the best estimate.</li>
       <li>Payback = total cost ÷ added profit per year. A goal runs it backward: cost ÷ years = profit you need.</li>
     </ol>
   </details>
