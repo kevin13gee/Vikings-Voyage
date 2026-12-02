@@ -135,6 +135,32 @@
   /* Lever cards */
   .lever { background: #fff; color: var(--ink); border-radius: 18px; padding: 22px; border-top: 5px solid var(--c); display: flex; flex-direction: column; }
   .lever .ic { font-size: 1.6rem; }
+  /* Step 3: dark cards to match step 2, outlined in each card's top color; inputs sit in a dropdown */
+  #s2 .lever { background: rgba(255,255,255,.05); color: #fff; border: 2px solid var(--c); border-top-width: 5px; transition: transform .2s, background .2s, box-shadow .2s; }
+  #s2 .lever:hover { transform: translateY(-2px); }
+  #s2 .lever.on { background: color-mix(in srgb, var(--c) 10%, transparent); box-shadow: 0 0 0 1px var(--c), 0 10px 30px rgba(0,0,0,.25); }
+  #s2 .lever h3, #s2 .panel h3 { color: #fff; }
+  #s2 .lever .hint, #s2 .panel .hint { color: #c9bfe0; min-height: 0; }
+  #s2 .lever .adds { margin-top: 14px; padding-top: 0; color: #c9bfe0; }
+  #s2 .lever .adds b { color: var(--c); font-size: 1.7rem; }
+  #s2 .lever.nums { margin-top: 24px; }
+  #s2 .grid3 .lever .hint { min-height: 2.9em; }
+  #s2 .lev-d { margin-top: 14px; font-size: .85rem; }
+  #s2 .lev-d > summary { color: var(--c); }
+  #s2 .lev-d .lnk { background-image: linear-gradient(var(--c), var(--c)); }
+  #s2 .lev-d summary:hover .lnk, #s2 .lev-d summary:focus-visible .lnk { color: #fff; }
+  #s2 .lev-d[open] > summary { margin-bottom: 4px; }
+  #s2 .row { border-bottom-color: rgba(255,255,255,.1); }
+  #s2 .row label { color: #fff; }
+  #s2 .row label small { color: #a99bc9; }
+  #s2 .inp { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.22); }
+  #s2 .inp span { color: #c9bfe0; }
+  #s2 .inp input { background: transparent; color: #fff; }
+  #s2 .inp.yours, #s2 .inp.yours input { background: rgba(255,255,255,.03); }
+  #s2 .inp.yours { border-color: rgba(255,255,255,.35); }
+  #s2 .inp:focus-within { border-color: var(--c, var(--gold)); }
+  #s2 .btn.small { background: transparent; color: var(--gold); border-color: var(--gold); }
+  #s2 .btn.small:hover { background: var(--gold); color: var(--purple-dk); }
   .lever h3 { font-size: 1.15rem; font-weight: 800; color: var(--purple-dk); margin: 6px 0 4px; }
   .lever .hint { font-size: .84rem; color: var(--muted); line-height: 1.45; min-height: 38px; }
   .lever .row { padding: 9px 0; }
@@ -246,33 +272,40 @@
   <p class="lede">Turn on any mix of these three. Each card shows what it adds to your profit every year.</p>
 
   <div class="grid3">
-    <div class="lever" style="--c: var(--c1)">
+    <div class="lever" data-lever="price" style="--c: var(--c1)">
       <div class="ic">🎟️</div><h3>Raise the gameday price <span class="tag">C1</span></h3>
       <p class="hint">Charge each gameday guest a little more for the new room.</p>
-      <div class="row"><label>Increase per guest<small>Use a season average; matchup pricing varies game to game</small></label><div class="inp"><span>$</span><input type="number" id="priceInc" min="0" step="5" value="0"></div></div>
       <div class="adds">Adds per year<b id="addPrice">$0</b></div>
+      <details class="inc lev-d"><summary><span class="lnk">Set your numbers</span></summary>
+      <div class="row"><label>Increase per guest<small>Use a season average; matchup pricing varies game to game</small></label><div class="inp"><span>$</span><input type="number" id="priceInc" min="0" step="5" value="0"></div></div>
+      </details>
     </div>
-    <div class="lever" style="--c: var(--c2)">
+    <div class="lever" data-lever="buy" style="--c: var(--c2)">
       <div class="ic">🤝</div><h3>Host company buyouts <span class="tag">C2</span></h3>
       <p class="hint">Rent the whole room to one company on a non-gameday.</p>
+      <div class="adds">Adds per year<b id="addBuy">$0</b></div>
+      <details class="inc lev-d"><summary><span class="lnk">Set your numbers</span></summary>
       <div class="row"><label>Buyouts per year</label><div class="inp"><input type="number" id="bN" min="0" step="1" value="0"></div></div>
       <div class="row"><label>Revenue you keep, each<small>After ticket cost, tax and VTS</small></label><div class="inp yours"><span>$</span><input type="number" id="bNet" min="0" step="500"></div></div>
       <div class="row"><label>Cost to run, each<small>Food, staff, security</small></label><div class="inp yours"><span>$</span><input type="number" id="bCost" min="0" step="500"></div></div>
-      <div class="adds">Adds per year<b id="addBuy">$0</b></div>
+      </details>
     </div>
-    <div class="lever" style="--c: var(--c3)">
+    <div class="lever" data-lever="event" style="--c: var(--c3)">
       <div class="ic">🌙</div><h3>Add event nights <span class="tag">C3</span></h3>
       <p class="hint">Open the room for your own off-season events.</p>
+      <div class="adds">Adds per year<b id="addEvent">$0</b></div>
+      <details class="inc lev-d"><summary><span class="lnk">Set your numbers</span></summary>
       <div class="row"><label>Event days per year</label><div class="inp"><input type="number" id="eN" min="0" step="1" value="0"></div></div>
       <div class="row"><label>Revenue you keep, each</label><div class="inp yours"><span>$</span><input type="number" id="eNet" min="0" step="500"></div></div>
       <div class="row"><label>Cost to run, each</label><div class="inp yours"><span>$</span><input type="number" id="eCost" min="0" step="500"></div></div>
-      <div class="adds">Adds per year<b id="addEvent">$0</b></div>
+      </details>
     </div>
   </div>
 
-  <div class="panel">
+  <div class="panel lever nums" style="--c: var(--c4)">
     <h3>Your numbers <span class="tag">C4. Your figures</span></h3>
-    <p class="hint">Dashed boxes are figures only you have. They start empty so none of your financials sit on this page. Nothing you type here is saved or shared.</p>
+    <p class="hint">These apply to all three ways of selling the room. Dashed boxes are figures only you have. They start empty so none of your financials sit on this page. Nothing you type here is saved or shared.</p>
+    <details class="inc lev-d" open data-open><summary><span class="lnk">Set your numbers</span></summary>
     <div class="row"><label>Guests per gameday</label><div class="inp yours"><input type="number" id="guests" min="0" step="1"></div></div>
     <div class="row"><label>Gamedays per year</label><div class="inp"><input type="number" id="gamedays" min="0" step="1" value="10"></div></div>
     <div class="row"><label>Share of a price increase you keep<small>After GA ticket cost, sales tax and VTS</small></label><div class="inp yours"><input type="number" id="keep" min="0" max="100" step="1"><span>%</span></div></div>
@@ -283,6 +316,7 @@
       <button class="btn small" id="exampleBtn">Try example numbers</button>
       <span class="hint" style="margin:0">Round, made-up values to see how it works.</span>
     </div>
+    </details>
   </div>
   <div class="nav"><button class="btn ghost" data-go="1">Back</button><button class="btn" data-go="3">See your payback</button></div>
 </section>
@@ -524,6 +558,7 @@ function update() {
   $('addPrice').textContent = m(r.price);
   $('addBuy').textContent = m(r.buy);
   $('addEvent').textContent = m(r.ev);
+  [['price', r.price], ['buy', r.buy], ['event', r.ev]].forEach(([k, v]) => document.querySelector(`[data-lever="${k}"]`).classList.toggle('on', v > 0));
 
   const pbLo = r.low / r.added, pbHi = r.high / r.added, pays = r.added > 0;
   const pbTxt = !pays ? '—' : r.quote ? pbLo.toFixed(1) + ' yrs' : pbLo.toFixed(1) + '–' + pbHi.toFixed(1) + ' yrs';
@@ -605,6 +640,7 @@ function resetAll() {
   Object.assign(S, JSON.parse(JSON.stringify(START_S)));
   START_INPUTS.forEach(([el, v]) => { el.value = v; });
   document.querySelectorAll('details[open]').forEach(d => { d.open = false; });
+  document.querySelectorAll('details[data-open]').forEach(d => { d.open = true; });
   OPEN.clear();
   setMode('payback');
   renderLooks(); renderItems(); update();
