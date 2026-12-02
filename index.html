@@ -117,6 +117,11 @@
   .takeaway b { color: var(--purple-dk); }
   .auto-inc { margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: rgba(255,198,47,.08); border-left: 3px solid var(--gold); font-size: .84rem; color: #e6defa; line-height: 1.45; }
   .auto-inc b { color: var(--gold-soft); }
+  #tip { position: fixed; z-index: 50; pointer-events: none; background: #1c0f36; color: #fff; border: 1px solid rgba(255,198,47,.6); border-radius: 10px; padding: 9px 12px; font-size: .82rem; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,.35); max-width: 280px; opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; font-variant-numeric: tabular-nums; }
+  #tip.show { opacity: 1; transform: none; }
+  #tip b { display: block; color: var(--gold); font-size: .88rem; margin-bottom: 2px; }
+  [data-tip] { cursor: help; }
+  .stack div[data-tip]:hover, .cmp-bar div[data-tip]:hover { filter: brightness(1.12); }
   .rule .tag { margin-left: 6px; white-space: nowrap; }
   .rule b { color: var(--gold-soft); display: flex; align-items: center; flex-wrap: nowrap; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
   .sub-h { margin-top: 36px; font-size: 1.05rem; font-weight: 800; }
@@ -396,13 +401,14 @@
     <div id="cmpRows"></div>
     <div class="legend" id="cmpLegend" style="margin-top:18px"></div>
     <p class="takeaway"><b>Why it matters:</b> this puts the size of each commitment side by side, starting with the cost of changing nothing. The two looks cost about the same, so the identity you choose is a style decision, not a budget one. The big jump comes from add-ons like a kitchen and restroom, which raise the cost and lengthen payback without earning revenue on their own. That makes them a decision to revisit once events show the room needs them, so you can start with what's on the table now and build up from there.</p>
-    <p class="hint" style="margin-top:10px">Bars use the middle of each item's cost range (ranges include a 20% contingency). Payback uses the numbers you entered in step 3, and the full build's look follows your choice in step 1.</p>
+    <p class="hint" style="margin-top:10px">Hover over or tap any part of a bar to see its dollar amount. Bars use the middle of each item's cost range (ranges include a 20% contingency). Payback uses the numbers you entered in step 3, and the full build's look follows your choice in step 1.</p>
   </div>
   <div class="nav"><button class="btn ghost" data-go="3">Back to your payback</button><button class="btn ghost" data-go="1">Change your build</button></div>
 </section>
 
 <div class="foot">Section tags (A, B, C…) are for team review. <a id="tagToggle">Hide tags</a></div>
 
+<div id="tip" role="tooltip"></div>
 <div class="summary">
   <div><div class="v" id="sumCost"></div><div class="k">Your build</div></div>
   <div><div class="v" id="sumProfit"></div><div class="k">Added profit / yr</div></div>
@@ -535,10 +541,10 @@ function renderCompare(r) {
     const added = revenue + base - b.upkeep;
     const pb = (revenue + r.keepCost) > 0 && added > 0 ? `Payback with your numbers: <b>${(b.low / added).toFixed(1)}–${(b.high / added).toFixed(1)} years</b> (${m(added)} added profit a year)` : 'Add your numbers in step 3 to see payback.';
     const segs = b.items.map(i => { const mid = (i.low + i.high) / 2, w = mid / maxMid * 100, pc = Math.round(mid / b.mid * 100); const [c, dk] = CMP_COLORS[i.id];
-      return `<div class="${dk ? 'dark' : ''}" style="width:${w}%;background:${c}" title="${i.name}: ${m(mid)} (${pc}% of this build)">${w >= 7 ? pc + '%' : ''}</div>`; }).join('');
+      return `<div class="${dk ? 'dark' : ''}" style="width:${w}%;background:${c}" data-tip="${i.name}|${range(i.low, i.high)} estimated range|${m(mid)} used here (middle of range)|${pc}% of this build">${w >= 7 ? pc + '%' : ''}</div>`; }).join('');
     return `<div class="cmp-row"><div class="cmp-head"><h4>${b.name}<small>${b.sub}</small></h4><span class="tot">${range(b.low, b.high)}</span></div><div class="cmp-bar">${segs}</div><div class="cmp-pb">${pb}</div></div>`;
   }).join('');
-  const curRow = `<div class="cmp-row"><div class="cmp-head"><h4>Current Space<small>keep the room as it is</small></h4><span class="tot">$0 upfront</span></div><div class="cmp-bar">${keepN > 0 ? `<div class="dark" style="width:${keepN / maxMid * 100}%;background:${CMP_COLORS.keep[0]}" title="Cost of keeping it: ${m(keepN)} over ${N} years">${N}-yr cost</div>` : ''}</div><div class="cmp-pb">${keepN > 0 ? `Keeps costing about ${m(r.keepCost)} a year: <b>${m(keepN)} over ${N} years</b>, with nothing to show for it.${revenue > 0 ? ' Your sales plan adds ' + m(revenue) + ' a year here too.' : ''}` : 'Enter what keeping the room costs each year (step 2, Current Space) to see the cost of doing nothing.'}</div></div>`;
+  const curRow = `<div class="cmp-row"><div class="cmp-head"><h4>Current Space<small>keep the room as it is</small></h4><span class="tot">$0 upfront</span></div><div class="cmp-bar">${keepN > 0 ? `<div class="dark" style="width:${keepN / maxMid * 100}%;background:${CMP_COLORS.keep[0]}" data-tip="Cost of keeping it|${m(r.keepCost)} a year × ${N} years|${m(keepN)} total">${N}-yr cost</div>` : ''}</div><div class="cmp-pb">${keepN > 0 ? `Keeps costing about ${m(r.keepCost)} a year: <b>${m(keepN)} over ${N} years</b>, with nothing to show for it.${revenue > 0 ? ' Your sales plan adds ' + m(revenue) + ' a year here too.' : ''}` : 'Enter what keeping the room costs each year (step 2, Current Space) to see the cost of doing nothing.'}</div></div>`;
   $('cmpRows').innerHTML = curRow + $('cmpRows').innerHTML;
   const seen = {}; builds.forEach(b => b.items.forEach(i => seen[i.id] = i.name));
   if (keepN > 0) seen.keep = 'Cost of keeping it (' + N + ' years)';
@@ -616,10 +622,10 @@ function update() {
   const parts = [['Gameday price', r.price, 'var(--c1)'], ['Buyouts', r.buy, 'var(--c2)'], ['Event nights', r.ev, 'var(--c3)'], ['Tech repairs saved', r.save, 'var(--c4)']].filter(p => p[1] > 0);
   const tot = parts.reduce((s, p) => s + p[1], 0);
   const pct = x => Math.round(x / tot * 100);
-  $('stack').innerHTML = parts.map(p => `<div class="${p[2] === 'var(--c1)' ? 'dark' : ''}" style="width:${p[1] / tot * 100}%;background:${p[2]}" title="${p[0]}: ${pct(p[1])}%">${pct(p[1]) >= 7 ? pct(p[1]) + '%' : ''}</div>`).join('');
+  $('stack').innerHTML = parts.map(p => `<div class="${p[2] === 'var(--c1)' ? 'dark' : ''}" style="width:${p[1] / tot * 100}%;background:${p[2]}" data-tip="${p[0]}|${m(p[1])} a year|${pct(p[1])}% of your added profit">${pct(p[1]) >= 7 ? pct(p[1]) + '%' : ''}</div>`).join('');
   $('legend').innerHTML = parts.length ? parts.map(p => `<span><i style="background:${p[2]}"></i>${p[0]} <b>${m(p[1])}</b> <em>(${pct(p[1])}%)</em></span>`).join('') : '<span style="color:var(--muted)">Nothing yet. Turn on a way to sell the room in step 3.</span>';
   const COLORS = ['#2A1450', '#5b3496', '#8a62c4', '#b49ae0', '#3f2470', '#7a55b5', '#d4c4f0'];
-  const mids = r.items.map(([nm, a, b], i) => [nm, (a + b) / 2, COLORS[i % COLORS.length]]);
+  const mids = r.items.map(([nm, a, b], i) => [nm, (a + b) / 2, COLORS[i % COLORS.length], a, b]);
   const ctot = mids.reduce((s, x) => s + x[1], 0);
   const cp = x => Math.round(x / ctot * 100);
   if (r.cur) {
@@ -629,8 +635,8 @@ function update() {
     $('costHint').textContent = 'You entered a contractor quote, so the split by item is hidden. Clear the quote to see it.';
     $('costStack').innerHTML = ''; $('costLegend').innerHTML = '';
   } else {
-    $('costHint').textContent = 'Each item\u2019s share of your build, using the middle of its cost range.';
-    $('costStack').innerHTML = mids.map(x => `<div class="${['#b49ae0', '#d4c4f0'].includes(x[2]) ? 'dark' : ''}" style="width:${x[1] / ctot * 100}%;background:${x[2]}" title="${x[0]}: ${cp(x[1])}%">${cp(x[1]) >= 7 ? cp(x[1]) + '%' : ''}</div>`).join('');
+    $('costHint').textContent = 'Each item\u2019s share of your build, using the middle of its cost range. Hover over or tap a segment for its dollar amount.';
+    $('costStack').innerHTML = mids.map(x => `<div class="${['#b49ae0', '#d4c4f0'].includes(x[2]) ? 'dark' : ''}" style="width:${x[1] / ctot * 100}%;background:${x[2]}" data-tip="${x[0]}|${range(x[3], x[4])} estimated range|${m(x[1])} used here (middle of range)|${cp(x[1])}% of your build">${cp(x[1]) >= 7 ? cp(x[1]) + '%' : ''}</div>`).join('');
     $('costLegend').innerHTML = mids.length ? mids.map(x => `<span><i style="background:${x[2]}"></i>${x[0]} <b>${m(x[1])}</b> <em>(${cp(x[1])}%)</em></span>`).join('') : '<span style="color:var(--muted)">No items in your build yet.</span>';
   }
   $('minus').textContent = r.yearly > 0 ? 'Minus ' + m(r.yearly) + ' a year in new costs (screen software, upkeep, bar margin).' : '';
@@ -669,6 +675,17 @@ function setMode(md) {
   $('resTitle').textContent = md === 'payback' ? 'Your payback' : 'What would it take?';
 }
 
+// Hover / tap details for bar segments
+(() => {
+  const tip = $('tip'); let pinned = null;
+  const show = (el, x, y) => { const [h, ...rest] = el.dataset.tip.split('|'); tip.innerHTML = `<b>${h}</b>${rest.join('<br>')}`; tip.classList.add('show'); place(x, y); };
+  const place = (x, y) => { const w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, x - w / 2)) + 'px'; tip.style.top = (y - h - 14 < 8 ? y + 18 : y - h - 14) + 'px'; };
+  const hide = () => { tip.classList.remove('show'); pinned = null; };
+  document.addEventListener('mouseover', e => { const el = e.target.closest('[data-tip]'); if (el) show(el, e.clientX, e.clientY); else if (!pinned) tip.classList.remove('show'); });
+  document.addEventListener('mousemove', e => { if (e.target.closest('[data-tip]') && tip.classList.contains('show')) place(e.clientX, e.clientY); });
+  document.addEventListener('click', e => { const el = e.target.closest('[data-tip]'); if (el) { pinned = el; show(el, e.clientX, e.clientY); } else hide(); });
+  window.addEventListener('scroll', () => { if (!pinned) tip.classList.remove('show'); }, { passive: true });
+})();
 document.querySelectorAll('.step-btn').forEach(b => b.onclick = () => go(+b.dataset.s));
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(+b.dataset.go));
 document.querySelectorAll('.switch button').forEach(b => b.onclick = () => setMode(b.dataset.m));
