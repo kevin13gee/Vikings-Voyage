@@ -124,6 +124,7 @@
   .stack div[data-tip]:hover, .cmp-bar div[data-tip]:hover { filter: brightness(1.12); }
   #nvChart svg { width: 100%; height: auto; display: block; }
   #nvChart text { font-family: var(--font); }
+  .golink { color: var(--gold); font-weight: 700; }
   .rule .tag { margin-left: 6px; white-space: nowrap; }
   .rule b { color: var(--gold-soft); display: flex; align-items: center; flex-wrap: nowrap; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
   .sub-h { margin-top: 36px; font-size: 1.05rem; font-weight: 800; }
@@ -652,15 +653,19 @@ function update() {
 
   const pbLo = r.low / r.added, pbHi = r.high / r.added, pays = r.added > 0;
   const pbTxt = !pays ? '—' : r.quote ? pbLo.toFixed(1) + ' yrs' : pbLo.toFixed(1) + '–' + pbHi.toFixed(1) + ' yrs';
-  $('sumCost').textContent = S.picked ? (r.cur ? '$0' : cost) : '—'; $('sumProfit').textContent = (r.price + r.buy + r.ev + r.save) === 0 ? '—' : m(r.added); $('sumPb').textContent = S.picked ? (r.cur ? 'n/a' : pbTxt) : '—';
+  $('sumCost').textContent = S.picked ? (r.cur ? '$0' : cost) : 'Pick a build'; $('sumProfit').textContent = (r.price + r.buy + r.ev + r.save) === 0 ? '—' : m(r.added); $('sumPb').textContent = !S.picked ? 'Pick a build' : r.cur ? 'No build' : pbTxt;
 
   // Payback view
   const L = LOOKS[S.look].short || LOOKS[S.look].name;
   const lowCost = range(ITEMS.filter(i => LOW_ITEMS.includes(i.id)).reduce((a, i) => a + i.low, 0), ITEMS.filter(i => LOW_ITEMS.includes(i.id)).reduce((a, i) => a + i.high, 0));
   const sales = r.price + r.buy + r.ev;
-  if (r.cur) {
+  if (!S.picked) {
+    $('pbBig').textContent = '—';
+    $('pbLbl').innerHTML = 'Choose a build in <a href="#" class="golink" data-goto="0">step 1</a> to see your payback.';
+    $('story').innerHTML = '';
+  } else if (r.cur) {
     $('pbBig').textContent = r.keepCost > 0 ? m(r.keepCost * r.horizon) : '—';
-    $('pbLbl').textContent = r.keepCost > 0 ? 'in old tech costs over ' + r.horizon + ' years if nothing changes' : 'Enter what the current setup costs each year in step 2.';
+    $('pbLbl').innerHTML = (r.keepCost > 0 ? 'in old tech costs over ' + r.horizon + ' years if nothing changes. ' : '') + 'The current space has no build to pay back, so this shows what keeping it costs. To see a payback, <a href="#" class="golink" data-goto="0">choose a build in step 1</a>.';
     $('story').innerHTML = `Keeping the room as it is costs nothing upfront${r.keepCost > 0 ? `, but you keep paying about <b>${m(r.keepCost)}</b> a year for the old tech: <span class="g">${m(r.keepCost * r.horizon)}</span> over ${r.horizon} years. For comparison, the low investment option costs <b>${lowCost}</b> once and ends those repairs` : ''}.${sales > 0 ? ` Your sales plan still adds <b>${m(sales)}</b> a year, since pricing works the same whatever you build.` : ''}`;
   } else if (!pays) {
     $('pbBig').textContent = '—';
@@ -680,7 +685,10 @@ function update() {
   const mids = r.items.map(([nm, a, b], i) => [nm, (a + b) / 2, COLORS[i % COLORS.length], a, b]);
   const ctot = mids.reduce((s, x) => s + x[1], 0);
   const cp = x => Math.round(x / ctot * 100);
-  if (r.cur) {
+  if (!S.picked) {
+    $('costHint').textContent = 'Choose a build in step 1 to see what it costs.';
+    $('costStack').innerHTML = ''; $('costLegend').innerHTML = '';
+  } else if (r.cur) {
     $('costHint').textContent = 'Nothing to build in the current space. Its cost is the yearly upkeep shown above.';
     $('costStack').innerHTML = ''; $('costLegend').innerHTML = '';
   } else if (r.quote) {
@@ -740,6 +748,7 @@ function setMode(md) {
   window.addEventListener('scroll', () => { if (!pinned) tip.classList.remove('show'); }, { passive: true });
 })();
 document.querySelectorAll('.step-btn').forEach(b => b.onclick = () => go(+b.dataset.s));
+document.addEventListener('click', e => { const a = e.target.closest('.golink'); if (a) { e.preventDefault(); go(+a.dataset.goto); } });
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(+b.dataset.go));
 document.querySelectorAll('.switch button').forEach(b => b.onclick = () => setMode(b.dataset.m));
 document.querySelectorAll('input').forEach(el => el.addEventListener('input', update));
