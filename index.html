@@ -99,6 +99,8 @@
   .lev .best { display: inline-block; margin-left: 6px; font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: var(--gold); color: var(--purple-dk); border-radius: 4px; padding: 1px 6px; vertical-align: middle; }
   @media (max-width: 700px) { .lev { grid-template-columns: 1fr auto; } .lev .track { grid-column: 1 / -1; grid-row: 2; } }
   .pb-note { color: #a99bc9; font-size: .88rem; line-height: 1.5; max-width: 760px; margin-top: 10px; padding-left: 12px; border-left: 3px solid rgba(255,198,47,.5); }
+  .takeaway { margin-top: 14px; padding: 10px 14px; background: #f6f3fb; border-radius: 10px; font-size: .88rem; line-height: 1.5; color: #3b3752; }
+  .takeaway b { color: var(--purple-dk); }
   .rule .tag { margin-left: 6px; white-space: nowrap; }
   .rule b { color: var(--gold-soft); display: flex; align-items: center; flex-wrap: nowrap; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
   .sub-h { margin-top: 36px; font-size: 1.05rem; font-weight: 800; }
@@ -282,17 +284,20 @@
       <p class="hint" id="costHint"></p>
       <div class="stack" id="costStack"></div>
       <div class="legend" id="costLegend"></div>
+      <p class="takeaway"><b>Why it matters:</b> the largest segment is your biggest cost decision. In a lean build that's the built-in bar, so its size and finish matter more than which look you choose. Add-ons like a kitchen or restroom take a large share without earning revenue on their own.</p>
     </div>
     <div class="panel">
       <h3>Where your added profit comes from <span class="tag">D1. Breakdown</span></h3>
       <div class="stack" id="stack"></div>
       <div class="legend" id="legend"></div>
       <p class="minus" id="minus"></p>
+      <p class="takeaway"><b>Why it matters:</b> gamedays are fixed at about 10 a year, so new profit has to come from a higher price per guest or from filling empty days with buyouts and event nights. Tech repair savings help, but they're the same whatever you build. Pricing and added days are the levers you control.</p>
     </div>
     <div class="panel">
       <h3>What moves your payback most <span class="tag">D3. Levers</span></h3>
       <p class="hint">Each row adds one change to the plan you entered and shows how many years it takes off your payback, at our low and high cost estimate.</p>
       <div id="levers"></div>
+      <p class="takeaway" id="leverTake" style="display:none"></p>
     </div>
     <div class="warn" id="lifeWarn" style="display:none"></div>
   </div>
@@ -464,6 +469,7 @@ function renderCompare(r) {
   $('cmpStory').innerHTML = `The two looks are within <b>${m(Math.abs(sp.mid - mh.mid))}</b> of each other at the middle of their ranges, so the look is a style choice, not a budget one. Adding a kitchen and restroom raises a lean build by about <b>${m(full.mid - (fullLook === 'speakeasy' ? sp.mid : mh.mid))}</b>. The low investment option costs about <b>${Math.round(lo.mid / sp.mid * 100)}%</b> of a lean build.`;
 }
 function renderLevers(r) {
+  $('leverTake').style.display = 'none';
   if (r.added <= 0 || (r.price + r.buy + r.ev + r.save) === 0) { $('levers').innerHTML = '<p class="hint">Add your numbers in step 3 to see which change moves payback most.</p>'; return; }
   const perGuest = v('guests') * v('gamedays') * v('keep') / 100, events = v('bN') + v('eN');
   const L = [
@@ -476,6 +482,17 @@ function renderLevers(r) {
     return { label, gain, note, sLo, sHi };
   }).sort((a, b) => b.sHi - a.sHi);
   const max = Math.max(0.0001, ...L.map(x => x.sHi));
+  const live = L.filter(x => x.gain > 0), yr = x => r.quote ? x.sLo.toFixed(1) : x.sLo.toFixed(1) + '–' + x.sHi.toFixed(1);
+  if (live.length) {
+    const top = live[0], pbHi = r.high / r.added, low1 = x => x.label.charAt(0).toLowerCase() === '+' ? x.label : x.label;
+    let t = `<b>With your numbers:</b> ${top.label.replace('+', 'adding ')} takes the most off your payback (${yr(top)} years)`;
+    if (live[1]) t += `, followed by ${live[1].label.replace('+', 'adding ')} (${yr(live[1])} years)`;
+    t += '. ';
+    t += top.sHi < pbHi * 0.25 ? 'No single change closes the gap on its own, so the strongest plan combines more days with better pricing.' : 'That one change does a large share of the work, so it deserves the most attention in your plan.';
+    const off = L.filter(x => x.gain <= 0);
+    if (off.length) t += ` (${off.map(x => x.label.replace('+', '')).join(' and ')} can't be compared until you fill in step 3.)`;
+    $('leverTake').innerHTML = t; $('leverTake').style.display = 'block';
+  }
   $('levers').innerHTML = L.map((x, i) => `<div class="lev ${i === 0 && x.gain > 0 ? 'lead' : ''}"><div class="what">${x.label}${i === 0 && x.gain > 0 ? '<span class="best">Biggest lever</span>' : ''}<small>${x.note}</small></div><div class="track"><div class="fill" style="width:${x.sHi / max * 100}%"></div></div><div class="yrs">${x.gain > 0 ? (r.quote ? x.sLo.toFixed(1) : x.sLo.toFixed(1) + '–' + x.sHi.toFixed(1)) + ' yrs' : '—'}<small>${x.gain > 0 ? 'faster payback' : ''}</small></div></div>`).join('');
 }
 function update() {
