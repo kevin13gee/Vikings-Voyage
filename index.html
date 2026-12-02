@@ -376,7 +376,7 @@ const KITCHENS = {
 const SOFTWARE = 815, SCREEN_LIFE = 8;
 const EXAMPLE = { guests: 150, keep: 50, priceInc: 20, bN: 4, bNet: 10000, bCost: 6000, eN: 2, eNet: 8000, eCost: 5000, techSave: 20000 };
 
-const S = { look: 'speakeasy', on: Object.fromEntries(ITEMS.map(i => [i.id, i.lean])), kitchen: 'none', mode: 'payback', step: 0 };
+const S = { look: 'speakeasy', picked: false, on: Object.fromEntries(ITEMS.map(i => [i.id, i.lean])), kitchen: 'none', mode: 'payback', step: 0 };
 const $ = id => document.getElementById(id);
 const v = id => { const x = parseFloat($(id).value); return isNaN(x) ? 0 : x; };
 const blank = id => $(id).value.trim() === '';
@@ -404,9 +404,9 @@ function renderLooks() {
     const price = id === 'low'
       ? 'Total: ' + range(lowItems.reduce((a, i) => a + i.low, 0), lowItems.reduce((a, i) => a + i.high, 0))
       : 'Decor and furniture: ' + range(L.decor[0] + L.furn[0], L.decor[1] + L.furn[1]);
-    return `<button class="choice ${S.look === id ? 'on' : ''}" data-look="${id}"><span class="check">✓</span><div class="mood">${L.mood}</div><h3>${L.name}</h3><p>${L.text}</p><div class="price">${price}</div></button>`;
+    return `<button class="choice ${S.picked && S.look === id ? 'on' : ''}" data-look="${id}"><span class="check">✓</span><div class="mood">${L.mood}</div><h3>${L.name}</h3><p>${L.text}</p><div class="price">${price}</div></button>`;
   }).join('');
-  document.querySelectorAll('[data-look]').forEach(b => b.onclick = () => { S.look = b.dataset.look; renderLooks(); renderItems(); update(); });
+  document.querySelectorAll('[data-look]').forEach(b => b.onclick = () => { S.look = b.dataset.look; S.picked = true; renderLooks(); renderItems(); update(); });
 }
 const srcLine = src => src ? `<div class="src">Source: ${src.map(([t, u]) => u ? `<a href="${u}" target="_blank" rel="noopener">${t}</a>` : t).join('; ')}</div>` : '';
 const rule = (t, src) => t ? `<div class="rule"><b>Why the range <span class="tag">B4. Rules</span></b>${t}${srcLine(src)}</div>` : '';
@@ -507,7 +507,7 @@ function update() {
 
   const pbLo = r.low / r.added, pbHi = r.high / r.added, pays = r.added > 0;
   const pbTxt = !pays ? '—' : r.quote ? pbLo.toFixed(1) + ' yrs' : pbLo.toFixed(1) + '–' + pbHi.toFixed(1) + ' yrs';
-  $('sumCost').textContent = cost; $('sumProfit').textContent = (r.price + r.buy + r.ev + r.save) === 0 ? '—' : m(r.added); $('sumPb').textContent = pbTxt;
+  $('sumCost').textContent = S.picked ? cost : '—'; $('sumProfit').textContent = (r.price + r.buy + r.ev + r.save) === 0 ? '—' : m(r.added); $('sumPb').textContent = S.picked ? pbTxt : '—';
 
   // Payback view
   const L = LOOKS[S.look].short || LOOKS[S.look].name;
