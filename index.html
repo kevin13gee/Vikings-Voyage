@@ -122,6 +122,8 @@
   #tip b { display: block; color: var(--gold); font-size: .88rem; margin-bottom: 2px; }
   [data-tip] { cursor: help; }
   .stack div[data-tip]:hover, .cmp-bar div[data-tip]:hover { filter: brightness(1.12); }
+  #nvChart svg { width: 100%; height: auto; display: block; }
+  #nvChart text { font-family: var(--font); }
   .rule .tag { margin-left: 6px; white-space: nowrap; }
   .rule b { color: var(--gold-soft); display: flex; align-items: center; flex-wrap: nowrap; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
   .sub-h { margin-top: 36px; font-size: 1.05rem; font-weight: 800; }
@@ -243,6 +245,7 @@
     <button class="step-btn" data-s="2"><b>3</b>How you'll sell it</button>
     <button class="step-btn" data-s="3"><b>4</b>Your payback</button>
     <button class="step-btn" data-s="4"><b>+</b>Compare builds</button>
+    <button class="step-btn" data-s="5"><b>+</b>Now vs. minimal</button>
   </div>
 </div>
 
@@ -404,6 +407,23 @@
     <p class="hint" style="margin-top:10px">Hover over or tap any part of a bar to see its dollar amount. Bars use the middle of each item's cost range (ranges include a 20% contingency). Payback uses the numbers you entered in step 3, and the full build's look follows your choice in step 1.</p>
   </div>
   <div class="nav"><button class="btn ghost" data-go="3">Back to your payback</button><button class="btn ghost" data-go="1">Change your build</button></div>
+</section>
+
+<section class="screen" id="s5">
+  <div class="eyebrow">Keep as is vs. invest a little <span class="tag">F. Now vs. minimal</span></div>
+  <h2>What does doing nothing cost?</h2>
+  <p class="lede">The room as it is today, next to the low investment option, by what each one costs you over time.</p>
+  <div class="big"><div class="n" id="nvBig">—</div><div class="l" id="nvLbl">Enter your yearly tech repairs below to compare.</div></div>
+  <p class="story" id="nvStory"></p>
+  <div class="panel">
+    <div class="row"><label>Old tech repairs per year<small>The same figure as in steps 2 and 3</small></label><div class="inp yours"><span>$</span><input type="number" id="nvRepairs" min="0" step="500"></div></div>
+    <div class="row"><label>Years to look ahead</label><div class="inp"><input type="number" id="nvYears" min="1" max="30" step="1" value="10"><span>yrs</span></div></div>
+    <div id="nvChart" style="margin-top:14px"></div>
+    <div class="legend" id="nvLegend"></div>
+    <p class="takeaway"><b>Why it matters:</b> doing nothing isn't free. The old tech keeps costing money every year, while the low investment option is a one-time cost that ends those repairs. Sales are the same either way, so this compares costs only.</p>
+    <p class="hint" style="margin-top:10px">Repairs are held flat, though aging tech usually costs more to fix each year, so the cost of doing nothing is likely understated. The low investment option includes a 20% contingency and about $815 a year in screen software.</p>
+  </div>
+  <div class="nav"><button class="btn ghost" data-go="4">Back to compare builds</button><button class="btn ghost" data-go="0">Start from step 1</button></div>
 </section>
 
 <div class="foot">Section tags (A, B, C…) are for team review. <a id="tagToggle">Hide tags</a></div>
@@ -581,6 +601,38 @@ function renderLevers(r) {
   }
   $('levers').innerHTML = L.map((x, i) => `<div class="lev ${i === 0 && x.gain > 0 ? 'lead' : ''}"><div class="what">${x.label}${i === 0 && x.gain > 0 ? '<span class="best">Biggest lever</span>' : ''}<small>${x.note}</small></div><div class="track"><div class="fill" style="width:${x.sHi / max * 100}%"></div></div><div class="yrs">${x.gain > 0 ? (r.quote ? x.sLo.toFixed(1) : x.sLo.toFixed(1) + '–' + x.sHi.toFixed(1)) + ' yrs' : '—'}<small>${x.gain > 0 ? 'faster payback' : ''}</small></div></div>`).join('');
 }
+function renderNow() {
+  const R = v('techSave') + v('curOther'), N = Math.max(1, Math.min(30, v('horizon'))), Y = SOFTWARE + v('techUpkeep');
+  const lowItems = ITEMS.filter(i => LOW_ITEMS.includes(i.id));
+  const C0 = lowItems.reduce((a, i) => a + i.low, 0), C1 = lowItems.reduce((a, i) => a + i.high, 0);
+  if (R <= Y) {
+    $('nvBig').textContent = '—'; $('nvLbl').textContent = 'Enter your yearly tech repairs above to compare.';
+    $('nvStory').innerHTML = ''; $('nvChart').innerHTML = ''; $('nvLegend').innerHTML = ''; return;
+  }
+  const be0 = C0 / (R - Y), be1 = C1 / (R - Y), sv0 = R * N - C1 - Y * N, sv1 = R * N - C0 - Y * N;
+  $('nvBig').textContent = sv1 <= 0 ? '—' : (sv0 > 0 ? range(sv0, sv1) : 'up to ' + m(sv1));
+  $('nvLbl').textContent = 'ahead of doing nothing after ' + N + ' years';
+  $('nvStory').innerHTML = `Keeping the room as it is costs about <b>${m(R)}</b> a year, or <b>${m(R * N)}</b> over ${N} years. The low investment option costs <b>${range(C0, C1)}</b> once, then about ${m(Y)} a year. It breaks even in <span class="g">${be0.toFixed(1)}–${be1.toFixed(1)} years</span>${be1 > N ? ' (the high estimate breaks even after the period shown)' : ''}.`;
+  // chart
+  const W = 800, H = 330, L = 64, Rm = 172, T = 18, B = 40, pw = W - L - Rm, ph = H - T - B;
+  const ymax = Math.max(R * N, C1 + Y * N) * 1.08;
+  const x = t => L + t / N * pw, y = val => T + ph - val / ymax * ph;
+  const step = [10e3, 25e3, 50e3, 100e3, 200e3, 250e3, 500e3].find(s0 => ymax / s0 <= 5) || 1e6;
+  let g = '';
+  for (let val = 0; val <= ymax; val += step) g += `<line x1="${L}" x2="${L + pw}" y1="${y(val)}" y2="${y(val)}" stroke="#ece8f4"/><text x="${L - 8}" y="${y(val) + 4}" text-anchor="end" font-size="12" fill="#6b6785">${m(val)}</text>`;
+  const xs = N <= 12 ? 1 : N <= 20 ? 2 : 5;
+  for (let t = 0; t <= N; t += xs) g += `<text x="${x(t)}" y="${H - B + 20}" text-anchor="middle" font-size="12" fill="#6b6785">${t === 0 ? 'Today' : 'Yr ' + t}</text>`;
+  const band = `<polygon points="${x(0)},${y(C0)} ${x(N)},${y(C0 + Y * N)} ${x(N)},${y(C1 + Y * N)} ${x(0)},${y(C1)}" fill="#FFC62F" fill-opacity=".28"/>`;
+  const minLo = `<line x1="${x(0)}" y1="${y(C0)}" x2="${x(N)}" y2="${y(C0 + Y * N)}" stroke="#c99a12" stroke-width="2"/>`;
+  const minHi = `<line x1="${x(0)}" y1="${y(C1)}" x2="${x(N)}" y2="${y(C1 + Y * N)}" stroke="#c99a12" stroke-width="2"/>`;
+  const keep = `<line x1="${x(0)}" y1="${y(0)}" x2="${x(N)}" y2="${y(R * N)}" stroke="#4F2683" stroke-width="3.5"/>`;
+  const bA = Math.min(be0, N), bB = Math.min(be1, N);
+  const beBand = `<rect x="${x(bA)}" y="${T}" width="${Math.max(2, x(bB) - x(bA))}" height="${ph}" fill="#4fb0a5" fill-opacity=".14"/><text x="${(x(bA) + x(bB)) / 2}" y="${T + 14}" text-anchor="middle" font-size="12" font-weight="700" fill="#2f7f76">Breaks even</text>`;
+  const endLbl = (val, txt, col, dy) => `<text x="${L + pw + 10}" y="${y(val) + 4 + dy}" font-size="12.5" font-weight="700" fill="${col}">${txt} ${m(val)}</text>`;
+  const sep = Math.abs(y(R * N) - y(C1 + Y * N)) < 30 ? 14 : 0;
+  $('nvChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Total cost over ${N} years: keeping the room as it is versus the low investment option">${g}${beBand}${band}${minLo}${minHi}${keep}<line x1="${L}" x2="${L + pw}" y1="${y(0)}" y2="${y(0)}" stroke="#bdb5cf"/>${endLbl(R * N, 'Keep as is', '#4F2683', -sep)}<text x="${L + pw + 10}" y="${y((C0 + C1) / 2 + Y * N) + 4 + sep}" font-size="12.5" font-weight="700" fill="#a87d06">Minimal ${range(C0 + Y * N, C1 + Y * N)}</text></svg>`;
+  $('nvLegend').innerHTML = `<span><i style="background:#4F2683"></i>Keep as is: total repairs paid</span><span><i style="background:#FFC62F"></i>Low investment option: one-time cost + software (low to high estimate)</span><span><i style="background:#4fb0a5;opacity:.5"></i>Break-even window</span>`;
+}
 function update() {
   const r = calc();
   const cost = range(r.low, r.high);
@@ -663,6 +715,7 @@ function update() {
 function go(s) {
   S.step = s;
   if (s === 4) renderCompare(calc());
+  if (s === 5) renderNow();
   document.querySelectorAll('.screen').forEach((el, i) => el.classList.toggle('active', i === s));
   document.querySelectorAll('.step-btn').forEach((b, i) => { b.classList.toggle('active', i === s); b.classList.toggle('done', i < s); });
   window.scrollTo(0, 0);
@@ -690,9 +743,11 @@ document.querySelectorAll('.step-btn').forEach(b => b.onclick = () => go(+b.data
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(+b.dataset.go));
 document.querySelectorAll('.switch button').forEach(b => b.onclick = () => setMode(b.dataset.m));
 document.querySelectorAll('input').forEach(el => el.addEventListener('input', update));
-$('curRepairs').addEventListener('input', () => { $('techSave').value = $('curRepairs').value; update(); });
-$('techSave').addEventListener('input', () => { $('curRepairs').value = $('techSave').value; });
-$('exampleBtn').onclick = () => { Object.entries(EXAMPLE).forEach(([k, x]) => $(k).value = x); $('curRepairs').value = $('techSave').value; update(); };
+const syncGroup = ids => ids.forEach(id => $(id).addEventListener('input', () => { ids.forEach(o => { if (o !== id) $(o).value = $(id).value; }); update(); renderNow(); }));
+syncGroup(['techSave', 'curRepairs', 'nvRepairs']);
+syncGroup(['horizon', 'nvYears']);
+['curOther', 'techUpkeep'].forEach(id => $(id).addEventListener('input', renderNow));
+$('exampleBtn').onclick = () => { Object.entries(EXAMPLE).forEach(([k, x]) => $(k).value = x); $('curRepairs').value = $('nvRepairs').value = $('techSave').value; update(); renderNow(); };
 // Reset: put every choice and number back to how the page first loads, then return to step 1
 const START_S = JSON.parse(JSON.stringify(S));
 let START_INPUTS = [];
