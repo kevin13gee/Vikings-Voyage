@@ -115,6 +115,8 @@
   .pb-note { color: #a99bc9; font-size: .88rem; line-height: 1.5; max-width: 760px; margin-top: 10px; padding-left: 12px; border-left: 3px solid rgba(255,198,47,.5); }
   .takeaway { margin-top: 14px; padding: 10px 14px; background: #f6f3fb; border-radius: 10px; font-size: .88rem; line-height: 1.5; color: #3b3752; }
   .takeaway b { color: var(--purple-dk); }
+  .auto-inc { margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: rgba(255,198,47,.08); border-left: 3px solid var(--gold); font-size: .84rem; color: #e6defa; line-height: 1.45; }
+  .auto-inc b { color: var(--gold-soft); }
   .rule .tag { margin-left: 6px; white-space: nowrap; }
   .rule b { color: var(--gold-soft); display: flex; align-items: center; flex-wrap: nowrap; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
   .sub-h { margin-top: 36px; font-size: 1.05rem; font-weight: 800; }
@@ -315,6 +317,7 @@
   <div class="panel lever nums" style="--c: var(--c4)">
     <h3>Your numbers <span class="tag">C4. Your figures</span></h3>
     <p class="hint">These apply to all three ways of selling the room. Dashed boxes are figures only you have. They start empty so none of your financials sit on this page. Nothing you type here is saved or shared.</p>
+    <p class="auto-inc" id="autoInc"></p>
     <details class="inc lev-d" open data-open><summary><span class="lnk">Set your numbers</span></summary>
     <div class="row"><label>Guests per gameday</label><div class="inp yours"><input type="number" id="guests" min="0" step="1"></div></div>
     <div class="row"><label>Gamedays per year</label><div class="inp"><input type="number" id="gamedays" min="0" step="1" value="10"></div></div>
@@ -577,6 +580,13 @@ function update() {
   const cost = range(r.low, r.high);
   $('costBig').textContent = r.cur ? '$0 upfront' : cost;
   $('costLbl').textContent = r.cur ? (r.keepCost > 0 ? 'Keeping it costs about ' + m(r.keepCost) + ' a year, or ' + m(r.keepCost * r.horizon) + ' over ' + r.horizon + ' years' : 'Enter what the current setup costs each year below') : r.quote ? 'Your contractor quote' : r.n + ' items in your build, from our low to high estimate, including a 20% contingency';
+  {
+    const kid = isLow() || isCur() ? 'none' : S.kitchen, inc = [];
+    if (!isCur() && S.on.screens) inc.push('screen software about $' + SOFTWARE.toLocaleString() + ' a year');
+    if (kid !== 'none') inc.push(KITCHENS[kid].name.toLowerCase() + ' upkeep about $' + KITCHENS[kid].upkeep.toLocaleString() + ' a year');
+    $('autoInc').innerHTML = !S.picked ? '' : inc.length ? '<b>Already counted for your build, no need to enter:</b> ' + inc.join(' and ') + '.' : isCur() ? '<b>Nothing extra to enter:</b> the current space adds no new yearly costs.' : '<b>Nothing extra to enter:</b> your build adds no new yearly costs.';
+    $('autoInc').style.display = $('autoInc').innerHTML ? '' : 'none';
+  }
   $('addPrice').textContent = m(r.price);
   $('addBuy').textContent = m(r.buy);
   $('addEvent').textContent = m(r.ev);
