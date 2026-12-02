@@ -60,12 +60,33 @@
   .choice .price { margin-top: 14px; font-size: 1.05rem; font-weight: 800; color: var(--gold-soft); font-variant-numeric: tabular-nums; }
   .choice .mood { font-size: 2.2rem; margin-bottom: 10px; }
 
-  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-top: 26px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-top: 26px; align-items: start; }
   .tile { padding: 18px; border-radius: 14px; display: flex; flex-direction: column; justify-content: flex-start; }
   .tile h3 { font-size: 1.02rem; padding-right: 30px; }
   .tile p { font-size: .8rem; }
   .tile .price { font-size: .95rem; margin-top: 10px; }
   .rule { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.06); border-left: 3px solid var(--gold); font-size: .76rem; line-height: 1.45; color: #d9d0ee; }
+  .rule .src { margin-top: 6px; font-size: .7rem; color: #a99bc9; }
+  .rule .src a { color: var(--gold-soft); }
+  .inc { margin-top: 10px; font-size: .78rem; color: #d9d0ee; cursor: default; }
+  .inc summary { cursor: pointer; color: var(--gold-soft); font-weight: 700; list-style: none; }
+  .inc summary::-webkit-details-marker { display: none; }
+  .inc ul { list-style: none; margin-top: 6px; }
+  .inc li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .inc li b { white-space: nowrap; color: #fff; font-variant-numeric: tabular-nums; }
+  .inc small { display: block; margin-top: 4px; color: #a99bc9; font-size: .68rem; }
+  .choice:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .cmp-row { padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .cmp-row:last-child { border-bottom: none; }
+  .cmp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .cmp-head h4 { font-size: 1.05rem; font-weight: 800; color: var(--purple-dk); }
+  .cmp-head h4 small { font-weight: 500; color: var(--muted); font-size: .8rem; margin-left: 6px; }
+  .cmp-head .tot { font-weight: 900; color: var(--purple-dk); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+  .cmp-bar { display: flex; height: 34px; border-radius: 10px; overflow: hidden; background: #f1eef7; }
+  .cmp-bar div { height: 100%; display: flex; align-items: center; justify-content: center; font-size: .78rem; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; }
+  .cmp-bar div.dark { color: var(--purple-dk); }
+  .cmp-pb { margin-top: 8px; font-size: .88rem; color: var(--muted); }
+  .cmp-pb b { color: var(--purple-dk); }
   .rule .tag { margin-left: 6px; white-space: nowrap; }
   .rule b { color: var(--gold-soft); display: flex; align-items: center; flex-wrap: nowrap; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
   .sub-h { margin-top: 36px; font-size: 1.05rem; font-weight: 800; }
@@ -153,6 +174,7 @@
     <button class="step-btn" data-s="1"><b>2</b>Build your room</button>
     <button class="step-btn" data-s="2"><b>3</b>How you'll sell it</button>
     <button class="step-btn" data-s="3"><b>4</b>Your payback</button>
+    <button class="step-btn" data-s="4"><b>+</b>Compare builds</button>
   </div>
 </div>
 
@@ -243,6 +265,12 @@
     <div class="big"><div class="n" id="pbBig"></div><div class="l" id="pbLbl"></div></div>
     <p class="story" id="story"></p>
     <div class="panel">
+      <h3>What your build costs <span class="tag">D0. Cost mix</span></h3>
+      <p class="hint" id="costHint"></p>
+      <div class="stack" id="costStack"></div>
+      <div class="legend" id="costLegend"></div>
+    </div>
+    <div class="panel">
       <h3>Where your added profit comes from <span class="tag">D1. Breakdown</span></h3>
       <div class="stack" id="stack"></div>
       <div class="legend" id="legend"></div>
@@ -260,14 +288,27 @@
 
   <details class="math"><summary>How we do the math <span class="tag">D2. Math</span></summary>
     <ol>
-      <li>Total cost = the items in your build, low to high estimate. A contractor quote replaces both.</li>
+      <li>Total cost = the items in your build, low to high estimate. Each item's range includes a 20% contingency for unexpected costs. A contractor quote replaces both.</li>
       <li>Gameday price = increase × guests × gamedays × the share you keep. Only your share counts, or payback looks far faster than it is.</li>
       <li>Buyouts and event nights = number per year × (revenue you keep − cost to run).</li>
       <li>Added profit per year = all of the above + tech repairs you stop paying − new yearly costs (screen software about $815, kitchen upkeep, screen upkeep, caterer's bar margin).</li>
       <li>Payback = total cost ÷ added profit per year. A goal runs it backward: cost ÷ years = profit you need.</li>
     </ol>
   </details>
-  <div class="nav"><button class="btn ghost" data-go="2">Back</button><button class="btn ghost" id="startOver">Start over</button></div>
+  <div class="nav"><button class="btn ghost" data-go="2">Back</button><span style="display:flex;gap:10px"><button class="btn ghost" id="startOver">Start over</button><button class="btn" data-go="4">Compare builds</button></span></div>
+</section>
+
+<section class="screen" id="s4">
+  <div class="eyebrow">Side by side <span class="tag">E. Compare</span></div>
+  <h2>Compare the builds</h2>
+  <p class="lede">The four standard options next to each other. Bar length shows the size of each commitment, and every item keeps the same color across builds.</p>
+  <p class="story" id="cmpStory"></p>
+  <div class="panel">
+    <div id="cmpRows"></div>
+    <div class="legend" id="cmpLegend" style="margin-top:18px"></div>
+    <p class="hint" style="margin-top:10px">Bars use the middle of each item's cost range (ranges include a 20% contingency). Payback uses the numbers you entered in step 3, and the full build's look follows your choice in step 1.</p>
+  </div>
+  <div class="nav"><button class="btn ghost" data-go="3">Back to your payback</button><button class="btn ghost" data-go="1">Change your build</button></div>
 </section>
 
 <div class="foot">Section tags (A, B, C…) are for team review. <a id="tagToggle">Hide tags</a></div>
@@ -282,42 +323,46 @@
 /* Team build-out estimates with a 20% contingency ("Build-Out Cost Ranges and Payback Steps") */
 const LOOKS = {
   speakeasy: { name: 'Legends Speakeasy', mood: '🥃', text: 'A hidden Vikings bar behind a trophy-locker door. Low, warm light, walnut, leather and deep purple, with cocktails that each tell a piece of team history.',
-    decor: [79000, 221000, 'Paneling, flooring, lighting, paint'], furn: [44000, 89000, 'Booths, lounge chairs, bar stools'] },
+    decor: [79000, 221000, 'Paneling, flooring, lighting, paint'], furn: [44000, 89000, 'Booths, lounge chairs, bar stools'],
+    decorParts: [['Walnut wall paneling', '$8k–$46k'], ['Carpet tile flooring', '$18k–$44k'], ['Paint, walls and ceiling', '$3k–$5k'], ['Lighting', '$7k–$12k'], ['Installation labor', '$24k–$53k'], ['Design', '$6k–$24k'], ['Vikings signage and memorabilia', 'not priced']],
+    furnParts: [['13 upholstered booths', '$9k–$12k'], ['40 lounge chairs', '$18k–$41k'], ['84 dining chairs', '$4k–$8k'], ['15 bar stools', '$1k–$4k'], ['53 tables', '$5k–$9.5k']] },
   meadhall: { name: 'The Mead Hall', mood: '🛡️', text: 'A Viking great hall. Long wooden tables, iron chandeliers and shields on timber walls, with family-style feasts and a bar at the head of the hall.',
-    decor: [96000, 263000, 'Barn-wood walls, beams, iron lighting'], furn: [25000, 35000, 'Communal feast tables and benches'] },
+    decor: [96000, 263000, 'Barn-wood walls, beams, iron lighting'], furn: [25000, 35000, 'Communal feast tables and benches'],
+    decorParts: [['Barn-wood walls', '$12k–$36k'], ['20–40 ceiling beams', '$9k–$28k'], ['Wood-look vinyl plank flooring', '$17k–$33k'], ['Iron chandeliers and sconces', '$4k–$29k'], ['Paint, walls and ceiling', '$3k–$5k'], ['Installation labor', '$28k–$59k'], ['Design', '$7k–$29k'], ['Vikings signage and banners', 'not priced']],
+    furnParts: [['Farm tables and benches (seat 172)', '$20k–$25k'], ['15 bar stools', '$1k–$4.5k']] },
   low: { name: 'Low Investment Option', short: 'low-investment', mood: '📺', text: 'Keep the room as it is. Retire the old interactive exhibits and add new game screens and audio: a smaller first step with no construction.' },
 };
 const LOW_ITEMS = ['tech', 'screens'];
 const isLow = () => S.look === 'low';
 const shown = it => !isLow() || LOW_ITEMS.includes(it.id);
 const ITEMS = [
-  { id: 'bar', name: 'Built-in bar', low: 98000, high: 329000, lean: true, sub: 'The heart of the room', rule: 'Needs water and drainage near the room. Whoever holds the liquor license decides who keeps the bar margin.' },
+  { id: 'bar', name: 'Built-in bar', low: 98000, high: 329000, lean: true, sub: 'The heart of the room', rule: 'Needs water and drainage near the room. A Minneapolis liquor license covers one licensee and can\'t be transferred, so the bar joins an existing stadium license or gets its own, and whoever holds it keeps the bar margin.', src: [['Minn. Stat. 340A.404, Subd. 1(a)(5)', 'https://www.revisor.mn.gov/statutes/cite/340A.404'], ['Minneapolis on-sale liquor license', '']], parts: [['Plumbing: water supply, sinks, drains', '$20k–$75k'], ['Electrical: circuits for coolers and ice machine', '$10k–$30k'], ['Bar counter, 8–12 ft', '$15k–$50k'], ['Finishes, floor and lighting', '$10k–$40k'], ['Equipment: coolers, ice bin, sinks, kegerator, ice machine', '$18k–$40k'], ['Design and engineering', '$7k–$35k'], ['Permits', '$1.6k–$4.1k']] },
   { id: 'decor', name: 'Decoration', lean: true },
   { id: 'furn', name: 'Furniture', lean: true },
-  { id: 'tech', name: 'Remove old tech', low: 10000, high: 36000, lean: true, sub: 'Screens, exhibits and wiring out' },
-  { id: 'screens', name: 'New game screens', low: 37000, high: 76000, lean: true, sub: '3-4 screens, presentation screen, audio' },
-  { id: 'bath', name: 'Restroom', low: 25000, high: 96000, lean: false, sub: 'In-room restroom', rule: 'Whether code treats the room as a restaurant or a bar sets the required fixtures (6 or 10), which drives most of the range.' },
+  { id: 'tech', name: 'Remove old tech', low: 10000, high: 36000, lean: true, sub: 'Screens, exhibits and wiring out', parts: [['Screen removal', '$1k–$4k'], ['Exhibit removal', '$4k–$15k'], ['Wiring removal', '$1.6k–$4k'], ['Wall patching', '$1.7k–$7k'], ['Patch materials', '$200–$500'], ['E-recycling and MVP exhibit removal', 'not priced']] },
+  { id: 'screens', name: 'New game screens', low: 37000, high: 76000, lean: true, sub: '3-4 screens, presentation screen, audio', parts: [['3–4 game screens, 75"–85"', ''], ['1 presentation screen, 98"', ''], ['Audio: processor, amplifier, speakers', ''], ['Wall mounts and installation', ''], ['Screen software, per year', '$630–$1,000'], ['Warranty', '3 years']], partsNote: 'Per-part prices are in the team\'s build-out doc.' },
+  { id: 'bath', name: 'Restroom', low: 25000, high: 96000, lean: false, sub: 'In-room restroom', rule: 'Whether the city classifies the room as a restaurant or a bar at plan review sets the required fixtures (6 or 10), which drives most of the range.', src: [['IBC Table 2902.1, as amended by Minn. R. 1305.2902', 'https://www.revisor.mn.gov/rules/1305.2902/'], ['Minn. R. 4714.0422 (Plumbing Code)', 'https://www.revisor.mn.gov/rules/4714.0422/']], parts: [['Construction', '$14k–$67k'], ['3–6 fixtures: toilets, urinals, sinks', '$1.3k–$4k'], ['Stall partitions', 'about $2.9k'], ['Fixture installation labor', '$1.2k–$4.7k'], ['Permits', '$1k–$1.7k']] },
 ];
 const KITCHENS = {
   none: { name: 'No kitchen', low: 0, high: 0, upkeep: 0, sub: 'Food comes in from your caterer' },
-  warming: { name: 'Warming kitchen', low: 62000, high: 268000, upkeep: 810, sub: 'Hold and finish food on site', rule: 'The city may require a hood. Ask the plan reviewer before budgeting; a hood pushes cost toward the high end.' },
-  commercial: { name: 'Full kitchen', low: 148000, high: 470000, upkeep: 431, sub: 'Cook on site', rule: 'Code requires a hood, fire suppression and a grease interceptor, which is why it costs far more than a warming kitchen.' },
+  warming: { name: 'Warming kitchen', low: 62000, high: 268000, upkeep: 810, sub: 'Hold and finish food on site', rule: 'A grease hood is needed only for cooking that makes grease or smoke. Warming and holding equipment generally doesn\'t, which keeps this option at the low end. Add frying or grilling and a hood is required.', src: [['Minn. R. 1346.0507 (Mechanical Code), which follows NFPA 96 and ASHRAE 154', 'https://www.revisor.mn.gov/rules/1346.0507/']], parts: [['Construction, 300–600 sq ft', '$36k–$160k'], ['Equipment: holding cabinets, fridge, sinks, water heater', '$11k–$52k'], ['Installation labor', '$3k–$8k'], ['Permits', '$1k–$4k']] },
+  commercial: { name: 'Full kitchen', low: 148000, high: 470000, upkeep: 431, sub: 'Cook on site', rule: 'Code requires a hood, fire suppression and a grease interceptor, which is why it costs far more than a warming kitchen.', src: [['Minn. R. 1346.0507 (Mechanical Code)', 'https://www.revisor.mn.gov/rules/1346.0507/'], ['Minneapolis Food Establishment Construction Guide', '']], parts: [['Construction, 600–1,000 sq ft', '$72k–$267k'], ['Equipment: holding cabinets, fridge, sinks, water heater', '$11k–$52k'], ['Cooking line: range, convection oven, fryer', '$17k–$28k'], ['Hood and fire suppression', '$12k–$18k'], ['Grease interceptor', '$700–$2.7k'], ['Installation labor', '$7k–$18k'], ['Permits', '$2k–$7k']] },
 };
 const SOFTWARE = 815, SCREEN_LIFE = 8;
-const EXAMPLE = { guests: 150, keep: 50, priceInc: 25, bN: 4, bNet: 15000, bCost: 9000, eN: 2, eNet: 12000, eCost: 7000, techSave: 20000 };
+const EXAMPLE = { guests: 150, keep: 50, priceInc: 20, bN: 4, bNet: 10000, bCost: 6000, eN: 2, eNet: 8000, eCost: 5000, techSave: 20000 };
 
 const S = { look: 'speakeasy', on: Object.fromEntries(ITEMS.map(i => [i.id, i.lean])), kitchen: 'none', mode: 'payback', step: 0 };
 const $ = id => document.getElementById(id);
 const v = id => { const x = parseFloat($(id).value); return isNaN(x) ? 0 : x; };
 const blank = id => $(id).value.trim() === '';
-const m = x => (x < 0 ? '−' : '') + '$' + (Math.abs(x) >= 1e6 ? (Math.abs(x) / 1e6).toFixed(2) + 'M' : Math.abs(x) >= 1000 ? Math.round(Math.abs(x) / 1000) + 'k' : Math.round(Math.abs(x)).toLocaleString());
+const m = x => (x < 0 ? '−' : '') + '$' + (Math.abs(x) >= 1e6 ? (Math.round(Math.abs(x) / 1e4) / 100).toFixed(2) + 'M' : Math.abs(x) >= 1000 ? Math.round(Math.abs(x) / 1000) + 'k' : Math.round(Math.abs(x)).toLocaleString());
 const range = (a, b) => a === b ? m(a) : m(a) + ' – ' + m(b);
-const itemCost = it => (it.id === 'decor' || it.id === 'furn') && !isLow() ? LOOKS[S.look][it.id] : [it.low, it.high, it.sub];
+const itemCost = it => (it.id === 'decor' || it.id === 'furn') && !isLow() ? [...LOOKS[S.look][it.id], LOOKS[S.look][it.id + 'Parts']] : [it.low, it.high, it.sub, it.parts];
 
 function calc() {
-  let low = 0, high = 0, n = 0;
-  ITEMS.forEach(it => { if (shown(it) && S.on[it.id]) { const [a, b] = itemCost(it); low += a; high += b; n++; } });
-  const kid = isLow() ? 'none' : S.kitchen, k = KITCHENS[kid]; low += k.low; high += k.high; if (kid !== 'none') n++;
+  let low = 0, high = 0, n = 0; const items = [];
+  ITEMS.forEach(it => { if (shown(it) && S.on[it.id]) { const [a, b] = itemCost(it); low += a; high += b; n++; items.push([it.name, a, b]); } });
+  const kid = isLow() ? 'none' : S.kitchen, k = KITCHENS[kid]; low += k.low; high += k.high; if (kid !== 'none') { n++; items.push([k.name, k.low, k.high]); }
   const quote = v('quote'); if (quote > 0) { low = quote; high = quote; }
   const price = v('priceInc') * v('guests') * v('gamedays') * v('keep') / 100;
   const perB = v('bNet') - v('bCost'), perE = v('eNet') - v('eCost');
@@ -325,7 +370,7 @@ function calc() {
   const save = S.on.tech ? v('techSave') : 0;
   const yearly = (S.on.screens ? SOFTWARE : 0) + k.upkeep + v('techUpkeep') + v('barMargin');
   const added = price + buy + ev + save - yearly;
-  return { low, high, n, quote: quote > 0, price, perB, perE, buy, ev, save, yearly, added };
+  return { items, low, high, n, quote: quote > 0, price, perB, perE, buy, ev, save, yearly, added };
 }
 
 function renderLooks() {
@@ -338,25 +383,72 @@ function renderLooks() {
   }).join('');
   document.querySelectorAll('[data-look]').forEach(b => b.onclick = () => { S.look = b.dataset.look; renderLooks(); renderItems(); update(); });
 }
-const rule = t => t ? `<div class="rule"><b>Why the range <span class="tag">B4. Rules</span></b>${t}</div>` : '';
+const srcLine = src => src ? `<div class="src">Source: ${src.map(([t, u]) => u ? `<a href="${u}" target="_blank" rel="noopener">${t}</a>` : t).join('; ')}</div>` : '';
+const rule = (t, src) => t ? `<div class="rule"><b>Why the range <span class="tag">B4. Rules</span></b>${t}${srcLine(src)}</div>` : '';
+const inc = (parts, note) => parts ? `<details class="inc"><summary>ⓘ What's included <span class="tag">B5</span></summary><ul>${parts.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul><small>${note || 'Parts are before the 20% contingency included in the range above.'}</small></details>` : '';
+const toggleable = (sel, fn) => document.querySelectorAll(sel).forEach(el => {
+  el.onclick = e => { if (e.target.closest('a, details')) return; fn(el); };
+  el.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === el) { e.preventDefault(); fn(el); } };
+});
+const OPEN = new Set();
 function renderItems() {
+  document.querySelectorAll('[data-item] details[open], [data-k] details[open]').forEach(d => OPEN.add(d.parentElement.dataset.item || d.parentElement.dataset.k));
+  document.querySelectorAll('[data-item] details:not([open]), [data-k] details:not([open])').forEach(d => OPEN.delete(d.parentElement.dataset.item || d.parentElement.dataset.k));
   $('buildLede').textContent = isLow() ? 'This option keeps the room as it is: retire the old tech and add new screens. Tap an item to take it out.' : "We've started you on a lean renovation. Tap any item to add it or take it out.";
   $('kitchenBlock').style.display = isLow() ? 'none' : '';
   $('items').innerHTML = ITEMS.filter(shown).map(it => {
-    const [a, b, sub] = itemCost(it);
-    return `<button class="choice tile ${S.on[it.id] ? 'on' : ''}" data-item="${it.id}"><span class="check">✓</span><h3>${it.name}</h3><p>${sub}</p><div class="price">${range(a, b)}</div>${rule(it.rule)}</button>`;
+    const [a, b, sub, parts] = itemCost(it);
+    return `<div role="button" tabindex="0" class="choice tile ${S.on[it.id] ? 'on' : ''}" data-item="${it.id}"><span class="check">✓</span><h3>${it.name}</h3><p>${sub}</p><div class="price">${range(a, b)}</div>${inc(parts, it.partsNote)}${rule(it.rule, it.src)}</div>`;
   }).join('');
-  document.querySelectorAll('[data-item]').forEach(b => b.onclick = () => { S.on[b.dataset.item] = !S.on[b.dataset.item]; renderItems(); update(); });
+  toggleable('[data-item]', b => { S.on[b.dataset.item] = !S.on[b.dataset.item]; renderItems(); update(); });
   $('kitchens').innerHTML = Object.entries(KITCHENS).map(([id, k]) =>
-    `<button class="choice tile ${S.kitchen === id ? 'on' : ''}" data-k="${id}"><span class="check">✓</span><h3>${k.name}</h3><p>${k.sub}</p><div class="price">${id === 'none' ? '$0' : range(k.low, k.high)}</div>${rule(k.rule)}</button>`).join('');
-  document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { S.kitchen = b.dataset.k; renderItems(); update(); });
+    `<div role="button" tabindex="0" class="choice tile ${S.kitchen === id ? 'on' : ''}" data-k="${id}"><span class="check">✓</span><h3>${k.name}</h3><p>${k.sub}</p><div class="price">${id === 'none' ? '$0' : range(k.low, k.high)}</div>${inc(k.parts)}${rule(k.rule, k.src)}</div>`).join('');
+  toggleable('[data-k]', b => { S.kitchen = b.dataset.k; renderItems(); update(); });
+  document.querySelectorAll('[data-item] details, [data-k] details').forEach(d => { if (OPEN.has(d.parentElement.dataset.item || d.parentElement.dataset.k)) d.open = true; });
 }
 
+const CMP_COLORS = { bar: ['#2A1450', 0], decor: ['#5b3496', 0], furn: ['#8a62c4', 0], tech: ['#c9b6ec', 1], screens: ['#FFC62F', 1], bath: ['#e07a5f', 0], kitchen: ['#4fb0a5', 0] };
+function buildFor(kind, look) {
+  const pick = ids => ITEMS.filter(i => ids.includes(i.id)).map(i => {
+    const [a, b] = (i.id === 'decor' || i.id === 'furn') ? LOOKS[look][i.id] : [i.low, i.high];
+    return { id: i.id, name: i.name, low: a, high: b };
+  });
+  if (kind === 'low') return { items: pick(['tech', 'screens']), upkeep: 0 };
+  const lean = pick(['bar', 'decor', 'furn', 'tech', 'screens']);
+  if (kind === 'lean') return { items: lean, upkeep: 0 };
+  const k = KITCHENS.warming;
+  return { items: [...lean, ...pick(['bath']), { id: 'kitchen', name: k.name, low: k.low, high: k.high }], upkeep: k.upkeep };
+}
+function renderCompare(r) {
+  const fullLook = S.look === 'low' ? 'speakeasy' : S.look;
+  const builds = [
+    ['Low Investment Option', 'retire old tech, add screens', buildFor('low')],
+    ['Lean Legends Speakeasy', 'bar, decor, furniture, tech, screens', buildFor('lean', 'speakeasy')],
+    ['Lean Mead Hall', 'bar, decor, furniture, tech, screens', buildFor('lean', 'meadhall')],
+    ['Full build (' + LOOKS[fullLook].name + ')', 'lean plus warming kitchen and restroom', buildFor('full', fullLook)],
+  ].map(([name, sub, b]) => {
+    const low = b.items.reduce((s, i) => s + i.low, 0), high = b.items.reduce((s, i) => s + i.high, 0);
+    return { name, sub, items: b.items, low, high, mid: (low + high) / 2, upkeep: b.upkeep };
+  });
+  const maxMid = Math.max(...builds.map(b => b.mid));
+  const revenue = r.price + r.buy + r.ev, base = v('techSave') - SOFTWARE - v('techUpkeep') - v('barMargin');
+  $('cmpRows').innerHTML = builds.map(b => {
+    const added = revenue + base - b.upkeep;
+    const pb = (revenue + v('techSave')) > 0 && added > 0 ? `Payback with your numbers: <b>${(b.low / added).toFixed(1)}–${(b.high / added).toFixed(1)} years</b> (${m(added)} added profit a year)` : 'Add your numbers in step 3 to see payback.';
+    const segs = b.items.map(i => { const mid = (i.low + i.high) / 2, w = mid / maxMid * 100, pc = Math.round(mid / b.mid * 100); const [c, dk] = CMP_COLORS[i.id];
+      return `<div class="${dk ? 'dark' : ''}" style="width:${w}%;background:${c}" title="${i.name}: ${m(mid)} (${pc}% of this build)">${w >= 7 ? pc + '%' : ''}</div>`; }).join('');
+    return `<div class="cmp-row"><div class="cmp-head"><h4>${b.name}<small>${b.sub}</small></h4><span class="tot">${range(b.low, b.high)}</span></div><div class="cmp-bar">${segs}</div><div class="cmp-pb">${pb}</div></div>`;
+  }).join('');
+  const seen = {}; builds.forEach(b => b.items.forEach(i => seen[i.id] = i.name));
+  $('cmpLegend').innerHTML = Object.keys(CMP_COLORS).filter(id => seen[id]).map(id => [id, seen[id]]).map(([id, nm]) => `<span><i style="background:${CMP_COLORS[id][0]}"></i>${nm}</span>`).join('');
+  const [lo, sp, mh, full] = builds;
+  $('cmpStory').innerHTML = `The two looks are within <b>${m(Math.abs(sp.mid - mh.mid))}</b> of each other at the middle of their ranges, so the look is a style choice, not a budget one. Adding a kitchen and restroom raises a lean build by about <b>${m(full.mid - (fullLook === 'speakeasy' ? sp.mid : mh.mid))}</b>. The low investment option costs about <b>${Math.round(lo.mid / sp.mid * 100)}%</b> of a lean build.`;
+}
 function update() {
   const r = calc();
   const cost = range(r.low, r.high);
   $('costBig').textContent = cost;
-  $('costLbl').textContent = r.quote ? 'Your contractor quote' : r.n + ' items in your build, from our low to high estimate';
+  $('costLbl').textContent = r.quote ? 'Your contractor quote' : r.n + ' items in your build, from our low to high estimate, including a 20% contingency';
   $('addPrice').textContent = m(r.price);
   $('addBuy').textContent = m(r.buy);
   $('addEvent').textContent = m(r.ev);
@@ -381,6 +473,18 @@ function update() {
   const pct = x => Math.round(x / tot * 100);
   $('stack').innerHTML = parts.map(p => `<div class="${p[2] === 'var(--c1)' ? 'dark' : ''}" style="width:${p[1] / tot * 100}%;background:${p[2]}" title="${p[0]}: ${pct(p[1])}%">${pct(p[1]) >= 7 ? pct(p[1]) + '%' : ''}</div>`).join('');
   $('legend').innerHTML = parts.length ? parts.map(p => `<span><i style="background:${p[2]}"></i>${p[0]} <b>${m(p[1])}</b> <em>(${pct(p[1])}%)</em></span>`).join('') : '<span style="color:var(--muted)">Nothing yet. Turn on a way to sell the room in step 3.</span>';
+  const COLORS = ['#2A1450', '#5b3496', '#8a62c4', '#b49ae0', '#3f2470', '#7a55b5', '#d4c4f0'];
+  const mids = r.items.map(([nm, a, b], i) => [nm, (a + b) / 2, COLORS[i % COLORS.length]]);
+  const ctot = mids.reduce((s, x) => s + x[1], 0);
+  const cp = x => Math.round(x / ctot * 100);
+  if (r.quote) {
+    $('costHint').textContent = 'You entered a contractor quote, so the split by item is hidden. Clear the quote to see it.';
+    $('costStack').innerHTML = ''; $('costLegend').innerHTML = '';
+  } else {
+    $('costHint').textContent = 'Each item\u2019s share of your build, using the middle of its cost range.';
+    $('costStack').innerHTML = mids.map(x => `<div class="${['#b49ae0', '#d4c4f0'].includes(x[2]) ? 'dark' : ''}" style="width:${x[1] / ctot * 100}%;background:${x[2]}" title="${x[0]}: ${cp(x[1])}%">${cp(x[1]) >= 7 ? cp(x[1]) + '%' : ''}</div>`).join('');
+    $('costLegend').innerHTML = mids.length ? mids.map(x => `<span><i style="background:${x[2]}"></i>${x[0]} <b>${m(x[1])}</b> <em>(${cp(x[1])}%)</em></span>`).join('') : '<span style="color:var(--muted)">No items in your build yet.</span>';
+  }
   $('minus').textContent = r.yearly > 0 ? 'Minus ' + m(r.yearly) + ' a year in new costs (screen software, upkeep, bar margin).' : '';
   const w = $('lifeWarn');
   if (pays && S.on.screens && !r.quote && pbHi > SCREEN_LIFE || pays && S.on.screens && r.quote && pbLo > SCREEN_LIFE) {
@@ -402,6 +506,7 @@ function update() {
 
 function go(s) {
   S.step = s;
+  if (s === 4) renderCompare(calc());
   document.querySelectorAll('.screen').forEach((el, i) => el.classList.toggle('active', i === s));
   document.querySelectorAll('.step-btn').forEach((b, i) => { b.classList.toggle('active', i === s); b.classList.toggle('done', i < s); });
   window.scrollTo(0, 0);
@@ -421,6 +526,7 @@ document.querySelectorAll('input').forEach(el => el.addEventListener('input', up
 $('exampleBtn').onclick = () => { Object.entries(EXAMPLE).forEach(([k, x]) => $(k).value = x); update(); };
 $('startOver').onclick = () => location.reload();
 $('tagToggle').onclick = () => { document.body.classList.toggle('no-tags'); $('tagToggle').textContent = document.body.classList.contains('no-tags') ? 'Show tags' : 'Hide tags'; };
+const _update = update; update = function () { _update(); renderCompare(calc()); };
 renderLooks(); renderItems(); update();
 </script>
 </body>
