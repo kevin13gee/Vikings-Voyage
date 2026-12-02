@@ -93,7 +93,7 @@
   .lev .what small { display: block; font-weight: 400; color: var(--muted); font-size: .78rem; margin-top: 2px; }
   .lev .track { height: 14px; background: #f1eef7; border-radius: 7px; overflow: hidden; }
   .lev .fill { height: 100%; background: var(--purple-lt); border-radius: 7px; }
-  .lev.top .fill { background: var(--gold); }
+  .lev.lead .fill { background: var(--gold); }
   .lev .yrs { font-weight: 900; color: var(--purple-dk); white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; min-width: 120px; }
   .lev .yrs small { display: block; font-weight: 600; color: var(--muted); font-size: .72rem; }
   .lev .best { display: inline-block; margin-left: 6px; font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: var(--gold); color: var(--purple-dk); border-radius: 4px; padding: 1px 6px; vertical-align: middle; }
@@ -473,7 +473,7 @@ function renderLevers(r) {
     return { label, gain, note, sLo, sHi };
   }).sort((a, b) => b.sHi - a.sHi);
   const max = Math.max(0.0001, ...L.map(x => x.sHi));
-  $('levers').innerHTML = L.map((x, i) => `<div class="lev ${i === 0 && x.gain > 0 ? 'top' : ''}"><div class="what">${x.label}${i === 0 && x.gain > 0 ? '<span class="best">Biggest lever</span>' : ''}<small>${x.note}</small></div><div class="track"><div class="fill" style="width:${x.sHi / max * 100}%"></div></div><div class="yrs">${x.gain > 0 ? (r.quote ? x.sLo.toFixed(1) : x.sLo.toFixed(1) + '–' + x.sHi.toFixed(1)) + ' yrs' : '—'}<small>${x.gain > 0 ? 'faster payback' : ''}</small></div></div>`).join('');
+  $('levers').innerHTML = L.map((x, i) => `<div class="lev ${i === 0 && x.gain > 0 ? 'lead' : ''}"><div class="what">${x.label}${i === 0 && x.gain > 0 ? '<span class="best">Biggest lever</span>' : ''}<small>${x.note}</small></div><div class="track"><div class="fill" style="width:${x.sHi / max * 100}%"></div></div><div class="yrs">${x.gain > 0 ? (r.quote ? x.sLo.toFixed(1) : x.sLo.toFixed(1) + '–' + x.sHi.toFixed(1)) + ' yrs' : '—'}<small>${x.gain > 0 ? 'faster payback' : ''}</small></div></div>`).join('');
 }
 function update() {
   const r = calc();
