@@ -12,7 +12,7 @@
   :root {
     --purple: #4F2683; --purple-dk: #2A1450; --purple-dkr: #120a22; --purple-lt: #8a62c4;
     --gold: #FFC62F; --gold-soft: #ffe08a; --ink: #1e1b2e; --muted: #6b6785; --line: #e7e2f1;
-    --c1: #FFC62F; --c2: #8a62c4; --c3: #4fb0a5; --c4: #e07a5f;
+    --c1: #FFC62F; --c2: #8a62c4; --c3: #4fb0a5; --c4: #e07a5f; --c5: #5aa9e6; --c6: #d36ba6;
     --font: "Figtree", Arial, Helvetica, sans-serif;
   }
   html { scroll-behavior: smooth; }
@@ -127,6 +127,8 @@
   #nvChart svg { width: 100%; height: auto; display: block; }
   #nvChart text { font-family: var(--font); }
   .golink { color: var(--gold); font-weight: 700; }
+  .inkind-note { display: block; font-size: .78rem; color: #c9bfe0; margin-top: 4px; }
+  .inkind-note b { display: inline !important; font-size: .9rem !important; }
   .rule .tag { margin-left: 6px; white-space: nowrap; }
   .rule b { color: var(--gold-soft); display: flex; align-items: center; flex-wrap: nowrap; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
   .sub-h { margin-top: 36px; font-size: 1.05rem; font-weight: 800; }
@@ -292,7 +294,7 @@
 <section class="screen" id="s2">
   <div class="eyebrow">Step 3 of 4 <span class="tag">C. Sell</span></div>
   <h2>How will you sell the room?</h2>
-  <p class="lede">Turn on any mix of these three. Each card shows what it adds to your profit every year.</p>
+  <p class="lede">Turn on any mix of these. Each card shows what it adds to your profit every year.</p>
 
   <div class="grid3">
     <div class="lever" data-lever="price" style="--c: var(--c1)">
@@ -325,9 +327,32 @@
     </div>
   </div>
 
+  <div class="sub-h">Other ways to help pay for it <span class="tag">C5–C6</span><small>Our research points to these as strong sources. Leave them at $0 until you have figures.</small></div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="lever" data-lever="spons" style="--c: var(--c5)">
+      <div class="ic">🏷️</div><h3>Sign a sponsor <span class="tag">C5</span></h3>
+      <p class="hint">A partner names the room or hosts in it, or supplies the bar, taps, screens or furniture.</p>
+      <div class="adds">Adds per year<b id="addSpons">$0</b><span class="inkind-note" id="inkindNote"></span></div>
+      <details class="inc lev-d"><summary><span class="lnk">Set your numbers</span></summary>
+      <div class="row"><label>Sponsorship revenue per year<small>Naming or hosting deals</small></label><div class="inp yours"><span>$</span><input type="number" id="spRev" min="0" step="1000"></div></div>
+      <div class="row"><label>Items a sponsor supplies, one-time<small>Value of equipment or furniture provided in kind; lowers your build cost</small></label><div class="inp yours"><span>$</span><input type="number" id="spInkind" min="0" step="1000"></div></div>
+      </details>
+    </div>
+    <div class="lever" data-lever="memb" style="--c: var(--c6)">
+      <div class="ic">🎫</div><h3>Offer memberships <span class="tag">C6</span></h3>
+      <p class="hint">Members pay yearly dues for gameday access and first call on private events.</p>
+      <div class="adds">Adds per year<b id="addMemb">$0</b></div>
+      <details class="inc lev-d"><summary><span class="lnk">Set your numbers</span></summary>
+      <div class="row"><label>Members</label><div class="inp yours"><input type="number" id="mN" min="0" step="10"></div></div>
+      <div class="row"><label>Yearly dues, each</label><div class="inp yours"><span>$</span><input type="number" id="mDues" min="0" step="100"></div></div>
+      <div class="row"><label>Yearly cost to run it<small>Member perks, events and staff</small></label><div class="inp yours"><span>$</span><input type="number" id="mCost" min="0" step="1000"></div></div>
+      </details>
+    </div>
+  </div>
+
   <div class="panel lever nums" style="--c: var(--c4)">
     <h3>Your numbers <span class="tag">C4. Your figures</span></h3>
-    <p class="hint">These apply to all three ways of selling the room. Dashed boxes are figures only you have. They start empty so none of your financials sit on this page. Nothing you type here is saved or shared.</p>
+    <p class="hint">These apply to every way of selling the room. Dashed boxes are figures only you have. They start empty so none of your financials sit on this page. Nothing you type here is saved or shared.</p>
     <p class="auto-inc" id="autoInc"></p>
     <details class="inc lev-d" open data-open><summary><span class="lnk">Set your numbers</span></summary>
     <div class="row"><label>Guests per gameday</label><div class="inp yours"><input type="number" id="guests" min="0" step="1"></div></div>
@@ -407,7 +432,7 @@
     <div id="cmpRows"></div>
     <div class="legend" id="cmpLegend" style="margin-top:18px"></div>
     <p class="takeaway"><b>Why it matters:</b> this puts the size of each commitment side by side, starting with the cost of changing nothing. The two looks cost about the same, so the identity you choose is a style decision, not a budget one. The big jump comes from add-ons like a kitchen and restroom, which raise the cost and lengthen payback without earning revenue on their own. That makes them a decision to revisit once events show the room needs them, so you can start with what's on the table now and build up from there.</p>
-    <p class="hint" style="margin-top:10px">Hover over or tap any part of a bar to see its dollar amount. Bars use the middle of each item's cost range (ranges include a 20% contingency). Payback uses the numbers you entered in step 3, and the full build's look follows your choice in step 1.</p>
+    <p class="hint" style="margin-top:10px">Hover over or tap any part of a bar to see its dollar amount. Bars use the middle of each item's cost range (ranges include a 20% contingency). Totals and payback subtract any sponsor-supplied items from step 3. Payback uses the numbers you entered in step 3, and the full build's look follows your choice in step 1.</p>
   </div>
   <div class="nav"><button class="btn ghost" data-go="3">Back to your payback</button><button class="btn ghost" data-go="1">Change your build</button></div>
 </section>
@@ -487,14 +512,17 @@ function calc() {
   ITEMS.forEach(it => { if (shown(it) && S.on[it.id]) { const [a, b] = itemCost(it); low += a; high += b; n++; items.push([it.name, a, b]); } });
   const kid = isLow() || isCur() ? 'none' : S.kitchen, k = KITCHENS[kid]; low += k.low; high += k.high; if (kid !== 'none') { n++; items.push([k.name, k.low, k.high]); }
   const quote = isCur() ? 0 : v('quote'); if (quote > 0) { low = quote; high = quote; }
+  const inkind = isCur() ? 0 : v('spInkind'); low = Math.max(0, low - inkind); high = Math.max(0, high - inkind);
   const price = v('priceInc') * v('guests') * v('gamedays') * v('keep') / 100;
   const perB = v('bNet') - v('bCost'), perE = v('eNet') - v('eCost');
   const buy = v('bN') * perB, ev = v('eN') * perE;
   const keepCost = v('techSave') + v('curOther');
   const save = !isCur() && S.on.tech ? keepCost : 0;
   const yearly = isCur() ? 0 : (S.on.screens ? SOFTWARE : 0) + k.upkeep + v('techUpkeep') + v('barMargin');
-  const added = price + buy + ev + save - yearly;
-  return { items, low, high, n, quote: quote > 0, price, perB, perE, buy, ev, save, yearly, added, keepCost, cur: isCur(), horizon: Math.max(1, v('horizon')) };
+  const spons = v('spRev'), memb = v('mN') * v('mDues') - v('mCost');
+  const sales = price + buy + ev + spons + memb;
+  const added = sales + save - yearly;
+  return { items, low, high, n, quote: quote > 0, price, perB, perE, buy, ev, spons, memb, sales, inkind, save, yearly, added, keepCost, cur: isCur(), horizon: Math.max(1, v('horizon')) };
 }
 
 function renderLooks() {
@@ -554,12 +582,12 @@ function renderCompare(r) {
     ['Lean Mead Hall', 'bar, decor, furniture, tech, screens', buildFor('lean', 'meadhall')],
     ['Full build (' + LOOKS[fullLook].name + ')', 'lean plus warming kitchen and restroom', buildFor('full', fullLook)],
   ].map(([name, sub, b]) => {
-    const low = b.items.reduce((s, i) => s + i.low, 0), high = b.items.reduce((s, i) => s + i.high, 0);
+    const low = Math.max(0, b.items.reduce((s, i) => s + i.low, 0) - r.inkind), high = Math.max(0, b.items.reduce((s, i) => s + i.high, 0) - r.inkind);
     return { name, sub, items: b.items, low, high, mid: (low + high) / 2, upkeep: b.upkeep };
   });
   const N = r.horizon, keepN = r.keepCost * N;
   const maxMid = Math.max(keepN, ...builds.map(b => b.mid));
-  const revenue = r.price + r.buy + r.ev, base = r.keepCost - SOFTWARE - v('techUpkeep') - v('barMargin');
+  const revenue = r.sales, base = r.keepCost - SOFTWARE - v('techUpkeep') - v('barMargin');
   $('cmpRows').innerHTML = builds.map(b => {
     const added = revenue + base - b.upkeep;
     const pb = (revenue + r.keepCost) > 0 && added > 0 ? `Payback with your numbers: <b>${(b.low / added).toFixed(1)}–${(b.high / added).toFixed(1)} years</b> (${m(added)} added profit a year)` : 'Add your numbers in step 3 to see payback.';
@@ -579,7 +607,7 @@ function renderCompare(r) {
 function renderLevers(r) {
   $('leverTake').style.display = 'none';
   if (r.cur) { $('levers').innerHTML = '<p class="hint">The current space has no build cost to pay back. Compare it with the other options in Compare builds.</p>'; return; }
-  if (r.added <= 0 || (r.price + r.buy + r.ev + r.save) === 0) { $('levers').innerHTML = '<p class="hint">Add your numbers in step 3 to see which change moves payback most.</p>'; return; }
+  if (r.added <= 0 || (r.sales + r.save) === 0) { $('levers').innerHTML = '<p class="hint">Add your numbers in step 3 to see which change moves payback most.</p>'; return; }
   const perGuest = v('guests') * v('gamedays') * v('keep') / 100, events = v('bN') + v('eN');
   const L = [
     ['+1 buyout a year', r.perB > 0 ? r.perB : 0, r.perB > 0 ? `${m(r.perB)} profit each` : 'Add buyout revenue and cost in step 3'],
@@ -607,7 +635,7 @@ function renderLevers(r) {
 function renderNow() {
   const R = v('techSave') + v('curOther'), N = Math.max(1, Math.min(30, v('horizon'))), Y = SOFTWARE + v('techUpkeep');
   const lowItems = ITEMS.filter(i => LOW_ITEMS.includes(i.id));
-  const C0 = lowItems.reduce((a, i) => a + i.low, 0), C1 = lowItems.reduce((a, i) => a + i.high, 0);
+  const IK = v('spInkind'), C0 = Math.max(0, lowItems.reduce((a, i) => a + i.low, 0) - IK), C1 = Math.max(0, lowItems.reduce((a, i) => a + i.high, 0) - IK);
   if (R <= Y) {
     $('nvBig').textContent = '—'; $('nvLbl').textContent = 'Enter your yearly tech repairs above to compare.';
     $('nvStory').innerHTML = ''; $('nvChart').innerHTML = ''; $('nvLegend').innerHTML = ''; return;
@@ -615,7 +643,7 @@ function renderNow() {
   const be0 = C0 / (R - Y), be1 = C1 / (R - Y), sv0 = R * N - C1 - Y * N, sv1 = R * N - C0 - Y * N;
   $('nvBig').textContent = sv1 <= 0 ? '—' : (sv0 > 0 ? range(sv0, sv1) : 'up to ' + m(sv1));
   $('nvLbl').textContent = 'ahead of doing nothing after ' + N + ' years';
-  $('nvStory').innerHTML = `Keeping the room as it is costs about <b>${m(R)}</b> a year, or <b>${m(R * N)}</b> over ${N} years. The low investment option costs <b>${range(C0, C1)}</b> once, then about ${m(Y)} a year. It breaks even in <span class="g">${be0.toFixed(1)}–${be1.toFixed(1)} years</span>${be1 > N ? ' (the high estimate breaks even after the period shown)' : ''}.`;
+  $('nvStory').innerHTML = `Keeping the room as it is costs about <b>${m(R)}</b> a year, or <b>${m(R * N)}</b> over ${N} years. The low investment option costs <b>${range(C0, C1)}</b> once${IK > 0 ? ' (after ' + m(IK) + ' in sponsor-supplied items)' : ''}, then about ${m(Y)} a year. It breaks even in <span class="g">${be0.toFixed(1)}–${be1.toFixed(1)} years</span>${be1 > N ? ' (the high estimate breaks even after the period shown)' : ''}.`;
   // chart
   const W = 800, H = 330, L = 64, Rm = 172, T = 18, B = 40, pw = W - L - Rm, ph = H - T - B;
   const ymax = Math.max(R * N, C1 + Y * N) * 1.08;
@@ -640,7 +668,7 @@ function update() {
   const r = calc();
   const cost = range(r.low, r.high);
   $('costBig').textContent = r.cur ? '$0 upfront' : cost;
-  $('costLbl').textContent = r.cur ? (r.keepCost > 0 ? 'Keeping it costs about ' + m(r.keepCost) + ' a year, or ' + m(r.keepCost * r.horizon) + ' over ' + r.horizon + ' years' : 'Enter what the current setup costs each year below') : r.quote ? 'Your contractor quote' : r.n + ' items in your build, from our low to high estimate, including a 20% contingency';
+  $('costLbl').textContent = r.cur ? (r.keepCost > 0 ? 'Keeping it costs about ' + m(r.keepCost) + ' a year, or ' + m(r.keepCost * r.horizon) + ' over ' + r.horizon + ' years' : 'Enter what the current setup costs each year below') : r.quote ? 'Your contractor quote' : r.n + ' items in your build, from our low to high estimate, including a 20% contingency' + (r.inkind > 0 ? ', after ' + m(r.inkind) + ' in sponsor-supplied items' : '');
   {
     const kid = isLow() || isCur() ? 'none' : S.kitchen, inc = [];
     if (!isCur() && S.on.screens) inc.push('screen software about $' + SOFTWARE.toLocaleString() + ' a year');
@@ -651,16 +679,18 @@ function update() {
   $('addPrice').textContent = m(r.price);
   $('addBuy').textContent = m(r.buy);
   $('addEvent').textContent = m(r.ev);
-  [['price', r.price], ['buy', r.buy], ['event', r.ev]].forEach(([k, v]) => document.querySelector(`[data-lever="${k}"]`).classList.toggle('on', v > 0));
+  $('addSpons').textContent = m(r.spons); $('addMemb').textContent = m(r.memb);
+  $('inkindNote').innerHTML = r.inkind > 0 ? 'and lowers your build cost by <b>' + m(r.inkind) + '</b>' : '';
+  [['price', r.price], ['buy', r.buy], ['event', r.ev], ['spons', r.spons + r.inkind], ['memb', r.memb]].forEach(([k, v]) => document.querySelector(`[data-lever="${k}"]`).classList.toggle('on', v > 0));
 
   const pbLo = r.low / r.added, pbHi = r.high / r.added, pays = r.added > 0;
   const pbTxt = !pays ? '—' : r.quote ? pbLo.toFixed(1) + ' yrs' : pbLo.toFixed(1) + '–' + pbHi.toFixed(1) + ' yrs';
-  $('sumCost').textContent = S.picked ? (r.cur ? '$0' : cost) : 'Pick a build'; $('sumProfit').textContent = (r.price + r.buy + r.ev + r.save) === 0 ? '—' : m(r.added); $('sumPb').textContent = !S.picked ? 'Pick a build' : r.cur ? 'No build' : pbTxt;
+  $('sumCost').textContent = S.picked ? (r.cur ? '$0' : cost) : 'Pick a build'; $('sumProfit').textContent = (r.sales + r.save) === 0 && r.memb === 0 ? '—' : m(r.added); $('sumPb').textContent = !S.picked ? 'Pick a build' : r.cur ? 'No build' : pbTxt;
 
   // Payback view
   const L = LOOKS[S.look].short || LOOKS[S.look].name;
   const lowCost = range(ITEMS.filter(i => LOW_ITEMS.includes(i.id)).reduce((a, i) => a + i.low, 0), ITEMS.filter(i => LOW_ITEMS.includes(i.id)).reduce((a, i) => a + i.high, 0));
-  const sales = r.price + r.buy + r.ev;
+  const sales = r.sales;
   if (!S.picked) {
     $('pbBig').textContent = '—';
     $('pbLbl').innerHTML = 'Choose a build in <a href="#" class="golink" data-goto="0">step 1</a> to see your payback.';
@@ -678,7 +708,7 @@ function update() {
     $('pbLbl').textContent = r.quote ? 'to pay back your quote' : 'to pay back, at our low and high cost estimate';
     $('story').innerHTML = `Your ${L} build costs <b>${cost}</b>. With the plan you entered, the room adds <span class="g">${m(r.added)}</span> in profit a year, so it pays for itself in <b>${r.quote ? pbLo.toFixed(1) : pbLo.toFixed(1) + ' to ' + pbHi.toFixed(1)} years</b>.`;
   }
-  const parts = [['Gameday price', r.price, 'var(--c1)'], ['Buyouts', r.buy, 'var(--c2)'], ['Event nights', r.ev, 'var(--c3)'], ['Tech repairs saved', r.save, 'var(--c4)']].filter(p => p[1] > 0);
+  const parts = [['Gameday price', r.price, 'var(--c1)'], ['Buyouts', r.buy, 'var(--c2)'], ['Event nights', r.ev, 'var(--c3)'], ['Sponsorship', r.spons, 'var(--c5)'], ['Memberships', r.memb, 'var(--c6)'], ['Tech repairs saved', r.save, 'var(--c4)']].filter(p => p[1] > 0);
   const tot = parts.reduce((s, p) => s + p[1], 0);
   const pct = x => Math.round(x / tot * 100);
   $('stack').innerHTML = parts.map(p => `<div class="${p[2] === 'var(--c1)' ? 'dark' : ''}" style="width:${p[1] / tot * 100}%;background:${p[2]}" data-tip="${p[0]}|${m(p[1])} a year|${pct(p[1])}% of your added profit">${pct(p[1]) >= 7 ? pct(p[1]) + '%' : ''}</div>`).join('');
@@ -710,10 +740,10 @@ function update() {
 
   // Goal view
   const T = Math.max(1, v('target'));
-  const needLo = r.low / T, needHi = r.high / T, base = r.save - r.yearly;
+  const needLo = r.low / T, needHi = r.high / T, base = r.save - r.yearly + r.spons + r.memb;
   const gLo = Math.max(0, needLo - base), gHi = Math.max(0, needHi - base);
   if (r.cur) { $('goalStory').innerHTML = 'The current space has nothing to pay back. Pick a build in step 1, or open <b>Compare builds</b> to set it against the other options.'; $('options').innerHTML = ''; return; }
-  $('goalStory').innerHTML = `To pay back <b>${cost}</b> in <b>${T} years</b>, the room needs <span class="g">${range(needLo, needHi)}</span> in profit a year. ${base > 0 ? 'Tech repairs you stop paying cover ' + m(base) + ' of that, so you need to sell <b>' + range(gLo, gHi) + '</b> more.' : 'Here is what it takes to get there:'}`;
+  $('goalStory').innerHTML = `To pay back <b>${cost}</b> in <b>${T} years</b>, the room needs <span class="g">${range(needLo, needHi)}</span> in profit a year. ${base > 0 ? (r.spons + r.memb > 0 ? 'Savings, sponsorship and memberships' : 'Tech repairs you stop paying') + ' cover ' + m(base) + ' a year' + (gHi <= 0 ? ', which already covers it: no extra events or price increase needed.' : ' of that, so you need to sell <b>' + range(gLo, gHi) + '</b> more.') : 'Here is what it takes to get there:'}`;
   const perGuest = v('guests') * v('gamedays') * v('keep') / 100;
   const opt = (ic, label, ok, lo, hi, f, note, fix) => `<div class="option"><div class="ic">${ic}</div><div class="n">${ok ? (lo === hi ? f(lo) : f(lo) + '–' + f(hi)) : '—'}</div><div class="what">${label}</div><p>${ok ? note : fix}</p></div>`;
   $('options').innerHTML =
