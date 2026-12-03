@@ -525,12 +525,19 @@ function calc() {
   return { items, low, high, n, quote: quote > 0, price, perB, perE, buy, ev, spons, memb, sales, inkind, save, yearly, added, keepCost, cur: isCur(), horizon: Math.max(1, v('horizon')) };
 }
 
+// The build total a look starts with in step 2 (its default items, no kitchen, before any quote)
+function projected(id) {
+  let low = 0, high = 0;
+  ITEMS.forEach(it => {
+    if (id === 'low' ? !LOW_ITEMS.includes(it.id) : !it.lean) return;
+    const [a, c] = (it.id === 'decor' || it.id === 'furn') && id !== 'low' ? LOOKS[id][it.id] : [it.low, it.high];
+    low += a; high += c;
+  });
+  return [low, high];
+}
 function renderLooks() {
   $('looks').innerHTML = LOOK_ORDER.map(id => [id, LOOKS[id]]).map(([id, L]) => {
-    const lowItems = ITEMS.filter(i => LOW_ITEMS.includes(i.id));
-    const price = id === 'current' ? 'Upfront: $0 · yearly repairs continue' : id === 'low'
-      ? 'Total: ' + range(lowItems.reduce((a, i) => a + i.low, 0), lowItems.reduce((a, i) => a + i.high, 0))
-      : 'Decor and furniture: ' + range(L.decor[0] + L.furn[0], L.decor[1] + L.furn[1]);
+    const price = id === 'current' ? 'Upfront: $0 · yearly repairs continue' : 'Projected Range: <span style="white-space:nowrap">' + range(...projected(id)) + '</span>';
     return `<button class="choice ${S.picked && S.look === id ? 'on' : ''}" data-look="${id}"><span class="check">✓</span><div class="mood">${L.mood}</div><h3>${L.name}</h3><p>${L.text}</p><div class="price">${price}</div></button>`;
   }).join('');
   document.querySelectorAll('[data-look]').forEach(b => b.onclick = () => { S.look = b.dataset.look; S.picked = true; renderLooks(); renderItems(); update(); });
