@@ -139,6 +139,15 @@
   .rr input, .rr select { font-family: inherit; font-size: .8rem; font-weight: 700; color: #fff; background: #1c0f36; border: 1px solid rgba(255,255,255,.28); border-radius: 6px; padding: 4px 6px; width: 112px; text-align: right; }
   .rr select { text-align: left; }
   .rr input.yours { border-style: dashed; }
+  .ada { margin-top: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16); border-radius: 12px; padding: 10px 14px; }
+  .ada summary { cursor: pointer; font-size: .9rem; font-weight: 700; color: #fff; }
+  .ada .ada-row { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+  .ada input[type=range] { flex: 1; min-width: 180px; accent-color: #FFC62F; }
+  .ada .ada-pct { font-weight: 800; color: #FFC62F; min-width: 44px; }
+  .ada p, .ada small { font-size: .8rem; color: #d9d0ee; line-height: 1.45; margin-top: 8px; display: block; }
+  .ada a { color: #FFC62F; }
+  .ada-line { font-size: .88rem; color: #d9d0ee; margin-top: 6px; }
+  .ada-line b { color: #fff; } .ada-line em { color: #FFC62F; font-style: normal; font-weight: 700; }
   .rr .rr-out { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.06); border-left: 3px solid var(--gold); font-size: .78rem; line-height: 1.45; color: #e6defa; }
   .rr .rr-out p + p { margin-top: 5px; }
   .rr .rr-out b { color: #fff; }
@@ -285,7 +294,13 @@
   <div class="eyebrow">Step 2 of 4 <span class="tag">B. Build</span></div>
   <h2>Build your room</h2>
   <p class="lede" id="buildLede"></p>
-  <div class="big"><div class="n" id="costBig"></div><div class="l" id="costLbl"></div></div>
+  <div class="big"><div class="n" id="costBig"></div><div class="l" id="costLbl"></div><div class="ada-line" id="adaLine"></div></div>
+  <details class="ada" id="adaPanel"><summary>⚙ ADA allowance <span class="tag">B8</span></summary>
+    <div class="ada-row"><label for="adaPct">ADA path-of-travel allowance</label><input type="range" id="adaPct" min="0" max="20" step="1" value="0"><span class="ada-pct" id="adaPctOut">0%</span></div>
+    <p>If the main room is renovated, the ADA requires making the path to it (including its restrooms) accessible, unless that cost is disproportionate: more than 20% of the renovation cost. Likely low because U.S. Bank Stadium (2016) was built to modern accessibility standards. Default 0%; set up to 20% for a worst-case estimate.</p>
+    <p id="adaNote"></p>
+    <small>Applies to your build's cost, not to new restrooms (restrooms are not a "primary function" area). Item ranges already include the 20% contingency, so the allowance is figured on those ranges. Sources: <a href="https://www.ecfr.gov/current/title-28/chapter-I/part-36/subpart-D/section-36.403" target="_blank" rel="noopener">28 CFR 36.403</a> (path of travel, 20% rule in (f)(1), restrooms in (b)); <a href="https://www.ecfr.gov/current/title-28/chapter-I/part-36/subpart-D/section-36.402" target="_blank" rel="noopener">28 CFR 36.402</a> (what counts as an alteration).</small>
+  </details>
 
   <div class="panel" id="curPanel" style="display:none">
     <h3>What keeping it costs you <span class="tag">B6. Current space</span></h3>
@@ -591,12 +606,17 @@ function renderRestroomOut() {
   update();
   if (k === 'kind') { const inc = document.querySelector('[data-item=bath] details[data-d=inc] ul'); if (inc) inc.innerHTML = ITEMS.find(i => i.id === 'bath').parts.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join(''); }
 }));
+const adaP = () => isCur() ? 0 : Math.min(20, Math.max(0, v('adaPct')));
+// ADA allowance on a list of {id, low, high} items: % of everything except restrooms
+const adaFor = (items, pct) => { const base = k => items.filter(i => i.id !== 'bath').reduce((s, i) => s + i[k], 0); return [Math.round(base('low') * pct / 100), Math.round(base('high') * pct / 100)]; };
 function calc() {
   applyRestroom();
-  let low = 0, high = 0, n = 0; const items = [];
-  ITEMS.forEach(it => { if (shown(it) && S.on[it.id]) { const [a, b] = itemCost(it); low += a; high += b; n++; items.push([it.name, a, b]); } });
+  let low = 0, high = 0, n = 0, bathLo = 0, bathHi = 0; const items = [];
+  ITEMS.forEach(it => { if (shown(it) && S.on[it.id]) { const [a, b] = itemCost(it); low += a; high += b; n++; items.push([it.name, a, b]); if (it.id === 'bath') { bathLo = a; bathHi = b; } } });
   const kid = isLow() || isCur() ? 'none' : S.kitchen, k = KITCHENS[kid]; low += k.low; high += k.high; if (kid !== 'none') { n++; items.push([k.name, k.low, k.high]); }
   const quote = isCur() ? 0 : v('quote'); if (quote > 0) { low = quote; high = quote; }
+  const adaPct = adaP(), adaLo = Math.round((quote > 0 ? quote : low - bathLo) * adaPct / 100), adaHi = Math.round((quote > 0 ? quote : high - bathHi) * adaPct / 100);
+  if (adaPct > 0) { low += adaLo; high += adaHi; items.push(['ADA path-of-travel allowance', adaLo, adaHi]); }
   const inkind = isCur() ? 0 : v('spInkind'); low = Math.max(0, low - inkind); high = Math.max(0, high - inkind);
   const price = v('priceInc') * v('guests') * v('gamedays') * v('keep') / 100;
   const perB = v('bNet') - v('bCost'), perE = v('eNet') - v('eCost');
@@ -607,7 +627,7 @@ function calc() {
   const spons = v('spRev'), memb = v('mN') * v('mDues') - v('mCost');
   const sales = price + buy + ev + spons + memb;
   const added = sales + save - yearly;
-  return { items, low, high, n, quote: quote > 0, price, perB, perE, buy, ev, spons, memb, sales, inkind, save, yearly, added, keepCost, cur: isCur(), horizon: Math.max(1, v('horizon')) };
+  return { items, low, high, n, quote: quote > 0, price, perB, perE, buy, ev, spons, memb, sales, inkind, adaPct, adaLo, adaHi, save, yearly, added, keepCost, cur: isCur(), horizon: Math.max(1, v('horizon')) };
 }
 
 // The build total a look starts with in step 2 (its default items, no kitchen, before any quote)
@@ -655,7 +675,7 @@ function renderItems() {
   document.querySelectorAll('[data-item] details, [data-k] details').forEach(d => { if (OPEN.has(dKey(d))) d.open = true; });
 }
 
-const CMP_COLORS = { keep: ['#9e94b8', 1], bar: ['#2A1450', 0], decor: ['#5b3496', 0], furn: ['#8a62c4', 0], tech: ['#c9b6ec', 1], screens: ['#FFC62F', 1], bath: ['#e07a5f', 0], kitchen: ['#4fb0a5', 0] };
+const CMP_COLORS = { keep: ['#9e94b8', 1], bar: ['#2A1450', 0], decor: ['#5b3496', 0], furn: ['#8a62c4', 0], tech: ['#c9b6ec', 1], screens: ['#FFC62F', 1], bath: ['#e07a5f', 0], kitchen: ['#4fb0a5', 0], ada: ['#6b7280', 0] };
 function buildFor(kind, look) {
   const pick = ids => ITEMS.filter(i => ids.includes(i.id)).map(i => {
     const [a, b] = (i.id === 'decor' || i.id === 'furn') ? LOOKS[look][i.id] : [i.low, i.high];
@@ -675,6 +695,7 @@ function renderCompare(r) {
     ['Lean Mead Hall', 'bar, decor, furniture, tech, screens', buildFor('lean', 'meadhall')],
     ['Full build (' + LOOKS[fullLook].name + ')', 'lean plus warming kitchen and restrooms for your target capacity', buildFor('full', fullLook)],
   ].map(([name, sub, b]) => {
+    const p = v('adaPct'); if (p > 0) { const [aL, aH] = adaFor(b.items, p); b.items = [...b.items, { id: 'ada', name: 'ADA allowance', low: aL, high: aH }]; }
     const low = Math.max(0, b.items.reduce((s, i) => s + i.low, 0) - r.inkind), high = Math.max(0, b.items.reduce((s, i) => s + i.high, 0) - r.inkind);
     return { name, sub, items: b.items, low, high, mid: (low + high) / 2, upkeep: b.upkeep };
   });
@@ -728,7 +749,8 @@ function renderLevers(r) {
 function renderNow() {
   const R = v('techSave') + v('curOther'), N = Math.max(1, Math.min(30, v('horizon'))), Y = SOFTWARE + v('techUpkeep');
   const lowItems = ITEMS.filter(i => LOW_ITEMS.includes(i.id));
-  const IK = v('spInkind'), C0 = Math.max(0, lowItems.reduce((a, i) => a + i.low, 0) - IK), C1 = Math.max(0, lowItems.reduce((a, i) => a + i.high, 0) - IK);
+  const [aL, aH] = adaFor(lowItems, v('adaPct'));
+  const IK = v('spInkind'), C0 = Math.max(0, lowItems.reduce((a, i) => a + i.low, 0) + aL - IK), C1 = Math.max(0, lowItems.reduce((a, i) => a + i.high, 0) + aH - IK);
   if (R <= Y) {
     $('nvBig').textContent = '—'; $('nvLbl').textContent = 'Enter your yearly tech repairs above to compare.';
     $('nvStory').innerHTML = ''; $('nvChart').innerHTML = ''; $('nvLegend').innerHTML = ''; return;
@@ -761,6 +783,10 @@ function update() {
   const r = calc();
   const cost = range(r.low, r.high);
   $('costBig').textContent = r.cur ? '$0 upfront' : cost;
+  $('adaPanel').style.display = r.cur ? 'none' : '';
+  $('adaPctOut').textContent = v('adaPct') + '%';
+  $('adaLine').innerHTML = !r.cur && r.adaPct > 0 ? `Includes ADA path-of-travel allowance: <b>${range(r.adaLo, r.adaHi)}</b> (${r.adaPct}% of ${r.quote ? 'your quote' : 'the renovation, not counting restrooms'})${r.adaPct >= 20 ? ' <em>Worst-case ceiling.</em>' : ''}` : '';
+  $('adaNote').innerHTML = isLow() ? '<b>Low investment option:</b> this may not trigger the rule at all. Normal maintenance, painting, wallpapering, and mechanical or electrical changes are not "alterations" unless they affect usability (28 CFR 36.402(b)(1)).' : r.quote ? '<b>Contractor quote entered:</b> the allowance is figured on the full quote, since we can\'t separate restrooms from it.' : '';
   $('costLbl').textContent = r.cur ? (r.keepCost > 0 ? 'Keeping it costs about ' + m(r.keepCost) + ' a year, or ' + m(r.keepCost * r.horizon) + ' over ' + r.horizon + ' years' : 'Enter what the current setup costs each year below') : r.quote ? 'Your contractor quote' : r.n + ' items in your build, from our low to high estimate, including a 20% contingency' + (r.inkind > 0 ? ', after ' + m(r.inkind) + ' in sponsor-supplied items' : '');
   {
     const kid = isLow() || isCur() ? 'none' : S.kitchen, inc = [];
@@ -880,7 +906,7 @@ document.querySelectorAll('input').forEach(el => el.addEventListener('input', up
 const syncGroup = ids => ids.forEach(id => $(id).addEventListener('input', () => { ids.forEach(o => { if (o !== id) $(o).value = $(id).value; }); update(); renderNow(); }));
 syncGroup(['techSave', 'curRepairs', 'nvRepairs']);
 syncGroup(['horizon', 'nvYears']);
-['curOther', 'techUpkeep'].forEach(id => $(id).addEventListener('input', renderNow));
+['curOther', 'techUpkeep', 'adaPct'].forEach(id => $(id).addEventListener('input', renderNow));
 $('exampleBtn').onclick = () => { Object.entries(EXAMPLE).forEach(([k, x]) => $(k).value = x); $('curRepairs').value = $('nvRepairs').value = $('techSave').value; update(); renderNow(); };
 // Reset: put every choice and number back to how the page first loads, then return to step 1
 const START_S = JSON.parse(JSON.stringify(S));
