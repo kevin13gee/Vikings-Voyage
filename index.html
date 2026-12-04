@@ -129,6 +129,23 @@
   .golink { color: var(--gold); font-weight: 700; }
   .inkind-note { display: block; font-size: .78rem; color: #c9bfe0; margin-top: 4px; }
   .inkind-note b { display: inline !important; font-size: .9rem !important; }
+  .tiles .tile:has(details.rr[open]) { grid-column: 1 / -1; }
+  .tile:has(details.rr[open]) .rr-grid { grid-template-columns: 1fr 150px 1fr 150px; column-gap: 18px; }
+  .tile:has(details.rr[open]) .rr input, .tile:has(details.rr[open]) .rr select { width: 150px; }
+  @media (max-width: 700px) { .tile:has(details.rr[open]) .rr-grid { grid-template-columns: 1fr 130px; } }
+  .rr .rr-grid { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; margin-top: 8px; }
+  .rr .rr-grid label { font-size: .76rem; color: #d9d0ee; line-height: 1.3; }
+  .rr .rr-grid label small { display: block; color: #a99bc9; font-size: .66rem; }
+  .rr input, .rr select { font-family: inherit; font-size: .8rem; font-weight: 700; color: #fff; background: #1c0f36; border: 1px solid rgba(255,255,255,.28); border-radius: 6px; padding: 4px 6px; width: 112px; text-align: right; }
+  .rr select { text-align: left; }
+  .rr input.yours { border-style: dashed; }
+  .rr .rr-out { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.06); border-left: 3px solid var(--gold); font-size: .78rem; line-height: 1.45; color: #e6defa; }
+  .rr .rr-out p + p { margin-top: 5px; }
+  .rr .rr-out b { color: #fff; }
+  .rr .rr-flag { color: var(--gold-soft); font-weight: 700; }
+  .rr .rr-cover { color: #a99bc9; }
+  .rr .rr-note { display: block; margin-top: 8px; font-size: .68rem; color: #a99bc9; line-height: 1.45; }
+  .rr .rr-note a { color: var(--gold-soft); }
   .rule .tag { margin-left: 6px; white-space: nowrap; }
   .rule b { color: var(--gold-soft); display: flex; align-items: center; flex-wrap: nowrap; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
   .sub-h { margin-top: 36px; font-size: 1.05rem; font-weight: 800; }
@@ -489,7 +506,12 @@ const ITEMS = [
   { id: 'furn', name: 'Furniture', lean: true },
   { id: 'tech', name: 'Remove old tech', low: 10000, high: 36000, lean: true, sub: 'Screens, exhibits and wiring out', parts: [['Screen removal', '$1k–$4k'], ['Exhibit removal', '$4k–$15k'], ['Wiring removal', '$1.6k–$4k'], ['Wall patching', '$1.7k–$7k'], ['Patch materials', '$200–$500'], ['E-recycling and MVP exhibit removal', 'not priced']] },
   { id: 'screens', name: 'New game screens', low: 37000, high: 76000, lean: true, sub: '3-4 screens, presentation screen, audio', parts: [['3–4 game screens, 75"–85"', ''], ['1 presentation screen, 98"', ''], ['Audio: processor, amplifier, speakers', ''], ['Wall mounts and installation', ''], ['Screen software, per year', '$630–$1,000'], ['Warranty', '3 years']], partsNote: 'Per-part prices are in the team\'s build-out doc.' },
-  { id: 'bath', name: 'Restroom', low: 25000, high: 96000, lean: false, sub: 'In-room restroom', rule: 'Code requires about 6 fixtures if the city classifies the room as a restaurant, or 10 if it\'s a bar. More fixtures mean a bigger room and longer plumbing runs, which is why construction is the wide part of this range. Our estimate covers 3–6 fixtures (the low end assumes the two existing restrooms count), so a bar classification would push the cost above this range.', src: [['IBC Table 2902.1, as amended by Minn. R. 1305.2902', 'https://www.revisor.mn.gov/rules/1305.2902/'], ['Minn. R. 4714.0422 (Plumbing Code)', 'https://www.revisor.mn.gov/rules/4714.0422/']], parts: [['Construction', '$14k–$67k'], ['3–6 fixtures: toilets, urinals, sinks', '$1.3k–$4k'], ['Stall partitions', 'about $2.9k'], ['Fixture installation labor', '$1.2k–$4.7k'], ['Permits', '$1k–$1.7k']] },
+  { id: 'bath', name: 'Restroom', low: 0, high: 0, lean: false,
+    get sub() { const r = RR_LAST; return !r ? 'Restrooms for your target capacity' : r.rooms === 0 ? 'No new restroom needed for ' + r.cap + ' guests' : 'Adds ' + r.rooms + ' ' + (S.rr.kind === 'single' ? 'single-user' : 'multi-user') + ' restroom' + (r.rooms > 1 ? 's' : '') + ' for ' + r.cap + ' guests'; },
+    rule: 'Code sets restroom fixtures by headcount. For a restaurant or banquet hall it takes 1 toilet per 75 guests on each side (men and women) and 1 sink per 200; for a bar or nightclub, 1 toilet per 40 and 1 sink per 75. Guests are split evenly between the two sides, and any fraction rounds up. Raising capacity by more than 20% means meeting the table at the new number. Open Customize for capacity to set your target and see what it takes.',
+    src: [['Minn. R. 1305.0011 (adopts the IBC)', 'https://www.revisor.mn.gov/rules/1305.0011/'], ['2020 Minnesota Building Code, Table 2902.1', 'https://codes.iccsafe.org/content/MNBC2020P1'], ['Minn. R. 1305.2902 (Minnesota changes to Table 2902.1)', 'https://www.revisor.mn.gov/rules/1305.2902/version/2020-03-31T11:09:35-05:00'], ['Minn. R. 1311.0809 (20% rule)', 'https://www.revisor.mn.gov/rules/1311.0809/version/2020-03-31T11:30:36-05:00']],
+    get parts() { return S.rr.kind === 'single' ? [['Single-user restroom, all-in (fixtures and trades), each', '$20k–$25k'], ['Stall partitions', 'not needed'], ['Permits, once per project', '$1k–$1.7k']] : [['Construction, per room', '$14k–$67k'], ['3–6 fixtures: toilets, urinals, sinks, per room', '$1.3k–$4k'], ['Stall partitions, per room', 'about $2.9k'], ['Fixture installation labor, per room', '$1.2k–$4.7k'], ['Permits, once per project', '$1k–$1.7k']]; },
+    partsNote: 'Per-restroom parts, before the contingency set in Customize for capacity. Single-user figure is a national estimate; replace it with a local quote when you have one.' },
 ];
 const KITCHENS = {
   none: { name: 'No kitchen', low: 0, high: 0, upkeep: 0, sub: 'Food comes in from your caterer' },
@@ -507,7 +529,70 @@ const m = x => (x < 0 ? '−' : '') + '$' + (Math.abs(x) >= 1e6 ? (Math.round(Ma
 const range = (a, b) => a === b ? m(a) : m(a) + ' – ' + m(b);
 const itemCost = it => (it.id === 'decor' || it.id === 'furn') && !isLow() && !isCur() ? [...LOOKS[S.look][it.id], LOOKS[S.look][it.id + 'Parts']] : [it.low, it.high, it.sub, it.parts];
 
+// ---- Restroom model: fixtures needed for a target capacity (2020 Minnesota Building Code, Table 2902.1) ----
+const RR_RATIOS = { rest: { wc: 75, lav: 200, name: 'Restaurant or banquet hall' }, bar: { wc: 40, lav: 75, name: 'Bar or nightclub' } };
+const RR_COST = { single: [20000, 25000], multi: [20000, 78300] }; // per room before permits; multi = build-out estimate ($21k–$80k) less its permits
+const RR_PERMITS = [1000, 1700];
+const RR_TOILETS_PER_MULTI = 4, RR_SINKS_PER_MULTI = 2;        // a multi-user room sized like the build-out estimate (up to ~6 fixtures)
+S.rr = { cap: 300, occ: 'rest', cur: 2, approved: '', stadium: 'no', kind: 'single', costLo: '', costHi: '', cont: 20 };
+let RR_LAST = null;
+function restroomCalc() {
+  const R = S.rr, rt = RR_RATIOS[R.occ], cap = Math.max(0, Math.round(+R.cap || 0)), cur = Math.max(0, Math.round(+R.cur || 0));
+  const side = cap / 2, wcReq = 2 * Math.ceil(side / rt.wc), lavReq = 2 * Math.ceil(side / rt.lav);
+  const approved = Math.max(0, +R.approved || 0), within20 = approved > 0 && cap <= approved * 1.2, stadium = R.stadium === 'yes';
+  const wcAdd = stadium || within20 ? 0 : Math.max(0, wcReq - cur);
+  const lavAdd = stadium || within20 ? 0 : Math.max(0, lavReq - cur);   // each existing single-user room has one sink
+  const rooms = R.kind === 'single' ? Math.max(wcAdd, lavAdd) : Math.max(Math.ceil(wcAdd / RR_TOILETS_PER_MULTI), Math.ceil(lavAdd / RR_SINKS_PER_MULTI));
+  const [dl, dh] = RR_COST[R.kind], cl = +R.costLo > 0 ? +R.costLo : dl, ch = +R.costHi > 0 ? +R.costHi : dh;
+  const subLo = rooms ? rooms * cl + RR_PERMITS[0] : 0, subHi = rooms ? rooms * ch + RR_PERMITS[1] : 0;
+  const k = 1 + Math.max(0, +R.cont || 0) / 100;
+  return RR_LAST = { cap, cur, rt, wcReq, lavReq, wcAdd, lavAdd, rooms, subLo, subHi, lo: Math.round(subLo * k), hi: Math.round(subHi * k), cont: Math.max(0, +R.cont || 0), stadium, within20, approved, covers: cur * rt.wc };
+}
+function applyRestroom() { const r = restroomCalc(), b = ITEMS.find(i => i.id === 'bath'); b.low = r.lo; b.high = r.hi; return r; }
+const rrSel = (key, opts) => `<select data-rr="${key}">${opts.map(([v, t]) => `<option value="${v}" ${String(S.rr[key]) === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+const rrNum = (key, attrs = '') => `<input type="number" data-rr="${key}" value="${S.rr[key]}" ${attrs}>`;
+function rrPanel() {
+  return `<details class="inc rr" data-d="rr"><summary><span class="lnk">⚙ Customize for capacity</span> <span class="tag">B7</span></summary>
+  <div class="rr-grid">
+    <label>Target capacity (guests)</label>${rrNum('cap', 'min="0" step="10"')}
+    <label>Room type for code</label>${rrSel('occ', [['rest', 'Restaurant'], ['bar', 'Bar']])}
+    <label>Toilets in the room now</label>${rrNum('cur', 'min="0" step="1"')}
+    <label>Approved capacity now <small>optional, if you know it</small></label>${rrNum('approved', 'min="0" step="10" placeholder="if known" class="yours"')}
+    <label>Stadium restrooms count toward this room?</label>${rrSel('stadium', [['no', 'No'], ['yes', 'Yes']])}
+    <label>New restroom type</label>${rrSel('kind', [['single', 'Single-user'], ['multi', 'Multi-user']])}
+    <label>Cost per restroom, low <small>blank = our estimate</small></label>${rrNum('costLo', 'min="0" step="1000" class="yours" data-ph="lo"')}
+    <label>Cost per restroom, high</label>${rrNum('costHi', 'min="0" step="1000" class="yours" data-ph="hi"')}
+    <label>Contingency (%)</label>${rrNum('cont', 'min="0" step="5"')}
+  </div>
+  <div class="rr-out" id="rrOut"></div>
+  <small class="rr-note">Estimates are national figures; replace them with a local contractor quote when available. The building official sets the final fixture count and room classification. This sets restrooms only: to see revenue from more guests, change guests per gameday in step 3.<br>Ratios: <a href="https://codes.iccsafe.org/content/MNBC2020P1" target="_blank" rel="noopener">2020 Minnesota Building Code, Table 2902.1</a> (free to read at ICC) as amended by <a href="https://www.revisor.mn.gov/rules/1305.2902/version/2020-03-31T11:09:35-05:00" target="_blank" rel="noopener">Minn. R. 1305.2902</a>; readable copy of the same IBC table: <a href="https://bsd.dli.mt.gov/building-codes-permits/alternative-energy-information/24.301.351-PlumbingFixtureTable.pdf" target="_blank" rel="noopener">Montana DLI</a>. 20% rule: <a href="https://www.revisor.mn.gov/rules/1311.0809/version/2020-03-31T11:30:36-05:00" target="_blank" rel="noopener">Minn. R. 1311.0809</a>. Single-user cost: <a href="https://www.constructionspecifier.com/restroom-privacy-and-sensible-construction/5/" target="_blank" rel="noopener">The Construction Specifier</a> (national estimate).</small>
+  </details>`;
+}
+function renderRestroomOut() {
+  const r = RR_LAST, out = $('rrOut'); if (!r || !out) return;
+  const kindName = S.rr.kind === 'single' ? 'single-user' : 'multi-user', plural = r.rooms === 1 ? '' : 's';
+  let t = `<p><b>Code needs ${r.wcReq} toilets and ${r.lavReq} sinks</b> for ${r.cap} guests (${r.cap / 2} per side, ${r.rt.name.toLowerCase()} ratio).</p>`;
+  if (r.stadium) t += `<p>You said nearby stadium restrooms count toward this room, so no new restroom is needed: <b>$0</b>. The building official decides whether they count (restrooms within 500 ft and one floor can qualify).</p>`;
+  else if (r.within20) t += `<p>${r.cap} is within 20% of your approved capacity (${r.approved}), so Minnesota's 20% rule doesn't require new fixtures: <b>$0</b>.</p>`;
+  else t += `<p>You have ${r.cur} toilet${r.cur === 1 ? '' : 's'} and ${r.cur} sink${r.cur === 1 ? '' : 's'}, so add <b>${r.wcAdd} toilet${r.wcAdd === 1 ? '' : 's'}</b> and <b>${r.lavAdd} sink${r.lavAdd === 1 ? '' : 's'}</b>: <b>${r.rooms} ${kindName} restroom${plural}</b>.</p>` + (r.rooms ? `<p>Cost: <b>${range(r.subLo, r.subHi)}</b> before contingency, <b>${range(r.lo, r.hi)}</b> with ${r.cont}%.</p>` : '');
+  if (S.rr.occ === 'bar' && r.wcAdd >= 4) t += `<p class="rr-flag">High-cost case: a bar classification needs about twice the toilets of a restaurant for the same crowd.</p>`;
+  t += `<p class="rr-cover">By code, your ${r.cur} current toilet${r.cur === 1 ? '' : 's'} cover about ${r.covers} guests at this ratio. If the room is approved for more today, the city may already count nearby stadium restrooms.</p>`;
+  out.innerHTML = t;
+  const [dl, dh] = RR_COST[S.rr.kind];
+  document.querySelectorAll('[data-rr=costLo]').forEach(i => i.placeholder = m(dl));
+  document.querySelectorAll('[data-rr=costHi]').forEach(i => i.placeholder = m(dh));
+  const tile = document.querySelector('[data-item=bath]');
+  if (tile) { const b = ITEMS.find(i => i.id === 'bath'); tile.querySelector('.price').textContent = range(b.low, b.high); tile.querySelector('p').textContent = b.sub; }
+}
+['input', 'change'].forEach(ev => document.addEventListener(ev, e => {
+  const k = e.target.dataset && e.target.dataset.rr; if (!k) return;
+  S.rr[k] = e.target.value;
+  if (k === 'kind') { S.rr.costLo = ''; S.rr.costHi = ''; document.querySelectorAll('[data-rr=costLo],[data-rr=costHi]').forEach(i => i.value = ''); }
+  update();
+  if (k === 'kind') { const inc = document.querySelector('[data-item=bath] details[data-d=inc] ul'); if (inc) inc.innerHTML = ITEMS.find(i => i.id === 'bath').parts.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join(''); }
+}));
 function calc() {
+  applyRestroom();
   let low = 0, high = 0, n = 0; const items = [];
   ITEMS.forEach(it => { if (shown(it) && S.on[it.id]) { const [a, b] = itemCost(it); low += a; high += b; n++; items.push([it.name, a, b]); } });
   const kid = isLow() || isCur() ? 'none' : S.kitchen, k = KITCHENS[kid]; low += k.low; high += k.high; if (kid !== 'none') { n++; items.push([k.name, k.low, k.high]); }
@@ -552,6 +637,7 @@ const toggleable = (sel, fn) => document.querySelectorAll(sel).forEach(el => {
 const OPEN = new Set();
 const dKey = d => (d.parentElement.dataset.item || d.parentElement.dataset.k) + ':' + d.dataset.d;
 function renderItems() {
+  applyRestroom();
   document.querySelectorAll('[data-item] details[open], [data-k] details[open]').forEach(d => OPEN.add(dKey(d)));
   document.querySelectorAll('[data-item] details:not([open]), [data-k] details:not([open])').forEach(d => OPEN.delete(dKey(d)));
   $('curPanel').style.display = isCur() ? '' : 'none';
@@ -560,7 +646,7 @@ function renderItems() {
   $('kitchenBlock').style.display = isLow() || isCur() ? 'none' : '';
   $('items').innerHTML = ITEMS.filter(shown).map(it => {
     const [a, b, sub, parts] = itemCost(it);
-    return `<div role="button" tabindex="0" class="choice tile ${S.on[it.id] ? 'on' : ''}" data-item="${it.id}"><span class="check">✓</span><h3>${it.name}</h3><p>${sub}</p><div class="price">${range(a, b)}</div>${inc(parts, it.partsNote)}${rule(it.rule, it.src)}</div>`;
+    return `<div role="button" tabindex="0" class="choice tile ${S.on[it.id] ? 'on' : ''}" data-item="${it.id}"><span class="check">✓</span><h3>${it.name}</h3><p>${sub}</p><div class="price">${range(a, b)}</div>${inc(parts, it.partsNote)}${rule(it.rule, it.src)}${it.id === 'bath' ? rrPanel() : ''}</div>`;
   }).join('');
   toggleable('[data-item]', b => { S.on[b.dataset.item] = !S.on[b.dataset.item]; renderItems(); update(); });
   $('kitchens').innerHTML = Object.entries(KITCHENS).map(([id, k]) =>
@@ -587,7 +673,7 @@ function renderCompare(r) {
     ['Low Investment Option', 'retire old tech, add screens', buildFor('low')],
     ['Lean Legends Speakeasy', 'bar, decor, furniture, tech, screens', buildFor('lean', 'speakeasy')],
     ['Lean Mead Hall', 'bar, decor, furniture, tech, screens', buildFor('lean', 'meadhall')],
-    ['Full build (' + LOOKS[fullLook].name + ')', 'lean plus warming kitchen and restroom', buildFor('full', fullLook)],
+    ['Full build (' + LOOKS[fullLook].name + ')', 'lean plus warming kitchen and restrooms for your target capacity', buildFor('full', fullLook)],
   ].map(([name, sub, b]) => {
     const low = Math.max(0, b.items.reduce((s, i) => s + i.low, 0) - r.inkind), high = Math.max(0, b.items.reduce((s, i) => s + i.high, 0) - r.inkind);
     return { name, sub, items: b.items, low, high, mid: (low + high) / 2, upkeep: b.upkeep };
@@ -813,7 +899,7 @@ function resetAll() {
 $('resetAll').onclick = resetAll;
 $('startOver').onclick = resetAll;
 $('tagToggle').onclick = () => { document.body.classList.toggle('no-tags'); $('tagToggle').textContent = document.body.classList.contains('no-tags') ? 'Show tags' : 'Hide tags'; };
-const _update = update; update = function () { _update(); renderCompare(calc()); };
+const _update = update; update = function () { _update(); renderCompare(calc()); renderRestroomOut(); };
 renderLooks(); renderItems(); update();
 START_INPUTS = [...document.querySelectorAll('input')].map(el => [el, el.value]);
 </script>
