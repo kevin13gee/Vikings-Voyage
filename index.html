@@ -294,7 +294,7 @@
   <div class="eyebrow">Step 2 of 4 <span class="tag">B. Build</span></div>
   <h2>Build your room</h2>
   <p class="lede" id="buildLede"></p>
-  <div class="big"><div class="n" id="costBig"></div><div class="l" id="costLbl"></div><div class="ada-line" id="adaLine"></div></div>
+  <div class="big"><div class="n" id="costBig"></div><div class="l" id="costLbl"></div><div class="ada-line" id="adaLine"></div><div class="ada-line" id="planNote">Any remodel needs plan approval before work starts, from the state or the city (<a href="https://www.revisor.mn.gov/statutes/cite/326B.107" target="_blank" rel="noopener" style="color:#FFC62F">Minn. Stat. 326B.107, Subd. 7</a>).</div></div>
   <details class="ada" id="adaPanel"><summary>⚙ ADA allowance <span class="tag">B8</span></summary>
     <div class="ada-row"><label for="adaPct">ADA path-of-travel allowance</label><input type="range" id="adaPct" min="0" max="20" step="1" value="0"><span class="ada-pct" id="adaPctOut">0%</span></div>
     <p>If the main room is renovated, the ADA requires making the path to it (including its restrooms) accessible, unless that cost is disproportionate: more than 20% of the renovation cost. Likely low because U.S. Bank Stadium (2016) was built to modern accessibility standards. Default 0%; set up to 20% for a worst-case estimate.</p>
@@ -350,10 +350,11 @@
     <div class="lever" data-lever="event" style="--c: var(--c3)">
       <div class="ic">🌙</div><h3>Add event nights <span class="tag">C3</span></h3>
       <p class="hint">Open the room for your own off-season events.</p>
+      <p class="hint" style="font-size:.76rem;opacity:.85">Some stadium days are spoken for: by law the stadium hosts the Minnesota Amateur Sports Commission up to 10 days a year and the State High School League at least 7 (<a href="https://www.revisor.mn.gov/statutes/cite/473J.27" target="_blank" rel="noopener" style="color:#FFC62F">Minn. Stat. 473J.27</a>).</p>
       <div class="adds">Adds per year<b id="addEvent">$0</b></div>
       <details class="inc lev-d"><summary><span class="lnk">Set your numbers</span></summary>
       <div class="row"><label>Event days per year</label><div class="inp"><input type="number" id="eN" min="0" step="1" value="0"></div></div>
-      <div class="row"><label>Revenue you keep, each</label><div class="inp yours"><span>$</span><input type="number" id="eNet" min="0" step="500"></div></div>
+      <div class="row"><label>Revenue you keep, each<small>After ticket cost, tax and VTS</small></label><div class="inp yours"><span>$</span><input type="number" id="eNet" min="0" step="500"></div></div>
       <div class="row"><label>Cost to run, each</label><div class="inp yours"><span>$</span><input type="number" id="eCost" min="0" step="500"></div></div>
       </details>
     </div>
@@ -385,6 +386,7 @@
   <div class="panel lever nums" style="--c: var(--c4)">
     <h3>Your numbers <span class="tag">C4. Your figures</span></h3>
     <p class="hint">These apply to every way of selling the room. Dashed boxes are figures only you have. They start empty so none of your financials sit on this page. Nothing you type here is saved or shared.</p>
+    <p class="hint" style="margin-top:6px"><b>Taxes:</b> enter prices and net figures after taxes. If your prices include Minneapolis's 3% downtown liquor, restaurant or entertainment taxes, those come out of what you keep (<a href="https://www.revenue.state.mn.us/sites/default/files/2024-02/local-sales-and-use-tax-chart.pdf" target="_blank" rel="noopener" style="color:#FFC62F">MN Revenue local tax chart</a>).</p>
     <p class="auto-inc" id="autoInc"></p>
     <details class="inc lev-d" open data-open><summary><span class="lnk">Set your numbers</span></summary>
     <div class="row"><label>Guests per gameday</label><div class="inp yours"><input type="number" id="guests" min="0" step="1"></div></div>
@@ -516,7 +518,7 @@ const isCur = () => S.look === 'current';
 const isLow = () => S.look === 'low';
 const shown = it => !isCur() && (!isLow() || LOW_ITEMS.includes(it.id));
 const ITEMS = [
-  { id: 'bar', name: 'Built-in bar', low: 98000, high: 329000, lean: true, sub: 'The heart of the room', rule: 'Needs water and drainage near the room. A Minneapolis liquor license covers one licensee and can\'t be transferred, so the bar joins an existing stadium license or gets its own, and whoever holds it keeps the bar margin.', src: [['Minn. Stat. 340A.404, Subd. 1(a)(5)', 'https://www.revisor.mn.gov/statutes/cite/340A.404'], ['Minneapolis on-sale liquor license', '']], parts: [['Plumbing: water supply, sinks, drains', '$20k–$75k'], ['Electrical: circuits for coolers and ice machine', '$10k–$30k'], ['Bar counter, 8–12 ft', '$15k–$50k'], ['Finishes, floor and lighting', '$10k–$40k'], ['Equipment: coolers, ice bin, sinks, kegerator, ice machine', '$18k–$40k'], ['Design and engineering', '$7k–$35k'], ['Permits', '$1.6k–$4.1k']] },
+  { id: 'bar', name: 'Built-in bar', low: 98000, high: 329000, lean: true, sub: 'The heart of the room', rule: 'Needs water and drainage near the room. State law lets the city issue the liquor licenses the stadium needs, at the stadium authority\'s request and on top of the usual limit, so no new license cost is counted here. Who runs the bar and keeps its margin depends on the stadium\'s concession terms; enter that share in step 3 under "Bar margin your caterer keeps."', src: [['Minn. Stat. 473J.21', 'https://www.revisor.mn.gov/statutes/cite/473J.21'], ['Minn. Stat. 340A.404, Subd. 1(a)(5)', 'https://www.revisor.mn.gov/statutes/cite/340A.404']], parts: [['Plumbing: water supply, sinks, drains', '$20k–$75k'], ['Electrical: circuits for coolers and ice machine', '$10k–$30k'], ['Bar counter, 8–12 ft', '$15k–$50k'], ['Finishes, floor and lighting', '$10k–$40k'], ['Equipment: coolers, ice bin, sinks, kegerator, ice machine', '$18k–$40k'], ['Design and engineering', '$7k–$35k'], ['Permits', '$1.6k–$4.1k']] },
   { id: 'decor', name: 'Decoration', lean: true },
   { id: 'furn', name: 'Furniture', lean: true },
   { id: 'tech', name: 'Remove old tech', low: 10000, high: 36000, lean: true, sub: 'Screens, exhibits and wiring out', parts: [['Screen removal', '$1k–$4k'], ['Exhibit removal', '$4k–$15k'], ['Wiring removal', '$1.6k–$4k'], ['Wall patching', '$1.7k–$7k'], ['Patch materials', '$200–$500'], ['E-recycling and MVP exhibit removal', 'not priced']] },
@@ -783,7 +785,7 @@ function update() {
   const r = calc();
   const cost = range(r.low, r.high);
   $('costBig').textContent = r.cur ? '$0 upfront' : cost;
-  $('adaPanel').style.display = r.cur ? 'none' : '';
+  $('adaPanel').style.display = r.cur ? 'none' : ''; $('planNote').style.display = r.cur ? 'none' : '';
   $('adaPctOut').textContent = v('adaPct') + '%';
   $('adaLine').innerHTML = !r.cur && r.adaPct > 0 ? `Includes ADA path-of-travel allowance: <b>${range(r.adaLo, r.adaHi)}</b> (${r.adaPct}% of ${r.quote ? 'your quote' : 'the renovation, not counting restrooms'})${r.adaPct >= 20 ? ' <em>Worst-case ceiling.</em>' : ''}` : '';
   $('adaNote').innerHTML = isLow() ? '<b>Low investment option:</b> this may not trigger the rule at all. Normal maintenance, painting, wallpapering, and mechanical or electrical changes are not "alterations" unless they affect usability (28 CFR 36.402(b)(1)).' : r.quote ? '<b>Contractor quote entered:</b> the allowance is figured on the full quote, since we can\'t separate restrooms from it.' : '';
