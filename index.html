@@ -204,6 +204,36 @@
   #s2 .inp:focus-within { border-color: var(--c, var(--gold)); }
   #s2 .btn.small { background: transparent; color: var(--gold); border-color: var(--gold); }
   #s2 .btn.small:hover { background: var(--gold); color: var(--purple-dk); }
+  /* Compare builds + Now vs. minimal: dark cards to match "How you'll sell it" */
+  #s1 .panel, #s3 .panel, #s4 .panel, #s5 .panel { background: rgba(255,255,255,.05); color: #fff; border: 2px solid rgba(255,255,255,.14); border-top: 5px solid var(--gold); }
+  #s1 .panel .hint, #s3 .panel .hint, #s4 .panel .hint, #s5 .panel .hint { color: #a99bc9; }
+  #s4 .cmp-row { border-bottom-color: rgba(255,255,255,.1); }
+  #s4 .cmp-head h4, #s4 .cmp-head .tot { color: #fff; }
+  #s4 .cmp-head h4 small { color: #a99bc9; }
+  #s4 .cmp-bar { background: rgba(255,255,255,.07); }
+  #s4 .cmp-bar div { box-shadow: inset -1px 0 rgba(18,10,34,.55); }
+  #s4 .cmp-pb { color: #c9bfe0; } #s4 .cmp-pb b { color: var(--gold); }
+  #s3 .legend span, #s4 .legend span, #s5 .legend span { color: #e6def5; }
+  #s3 .legend em, #s4 .legend em, #s5 .legend em { color: #a99bc9; }
+  #s3 .legend i, #s4 .legend i, #s5 .legend i { box-shadow: 0 0 0 1px rgba(255,255,255,.25); }
+  #s3 .takeaway, #s4 .takeaway, #s5 .takeaway { background: rgba(255,255,255,.06); color: #d9d0ee; }
+  #s3 .takeaway b, #s4 .takeaway b, #s5 .takeaway b { color: var(--gold); }
+  #s1 .panel .row, #s5 .row { border-bottom-color: rgba(255,255,255,.1); }
+  #s1 .panel .row label, #s5 .row label { color: #fff; } #s1 .panel .row label small, #s5 .row label small { color: #a99bc9; }
+  #s1 .panel .inp, #s5 .inp { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.22); }
+  #s1 .panel .inp span, #s5 .inp span { color: #c9bfe0; }
+  #s1 .panel .inp input, #s5 .inp input { background: transparent; color: #fff; }
+  #s1 .panel .inp.yours, #s1 .panel .inp.yours input, #s5 .inp.yours, #s5 .inp.yours input { background: rgba(255,255,255,.03); }
+  #s1 .panel .inp.yours, #s5 .inp.yours { border-color: rgba(255,255,255,.35); }
+  #s1 .panel .inp:focus-within, #s5 .inp:focus-within { border-color: var(--gold); }
+  #s1 .panel h3, #s3 .panel h3 { color: #fff; }
+  #s3 .stack { background: rgba(255,255,255,.07); }
+  #s3 .stack div { box-shadow: inset -1px 0 rgba(18,10,34,.55); }
+  #s3 .minus { color: #a99bc9; }
+  #s3 .lev { border-bottom-color: rgba(255,255,255,.1); }
+  #s3 .lev .what, #s3 .lev .yrs { color: #fff; }
+  #s3 .lev .what small, #s3 .lev .yrs small { color: #a99bc9; }
+  #s3 .lev .track { background: rgba(255,255,255,.08); }
   .lever h3 { font-size: 1.15rem; font-weight: 800; color: var(--purple-dk); margin: 6px 0 4px; }
   .lever .hint { font-size: .84rem; color: var(--muted); line-height: 1.45; min-height: 38px; }
   .lever .row { padding: 9px 0; }
@@ -767,19 +797,19 @@ function renderNow() {
   const x = t => L + t / N * pw, y = val => T + ph - val / ymax * ph;
   const step = [10e3, 25e3, 50e3, 100e3, 200e3, 250e3, 500e3].find(s0 => ymax / s0 <= 5) || 1e6;
   let g = '';
-  for (let val = 0; val <= ymax; val += step) g += `<line x1="${L}" x2="${L + pw}" y1="${y(val)}" y2="${y(val)}" stroke="#ece8f4"/><text x="${L - 8}" y="${y(val) + 4}" text-anchor="end" font-size="12" fill="#6b6785">${m(val)}</text>`;
+  for (let val = 0; val <= ymax; val += step) g += `<line x1="${L}" x2="${L + pw}" y1="${y(val)}" y2="${y(val)}" stroke="rgba(255,255,255,.1)"/><text x="${L - 8}" y="${y(val) + 4}" text-anchor="end" font-size="12" fill="#a99bc9">${m(val)}</text>`;
   const xs = N <= 12 ? 1 : N <= 20 ? 2 : 5;
-  for (let t = 0; t <= N; t += xs) g += `<text x="${x(t)}" y="${H - B + 20}" text-anchor="middle" font-size="12" fill="#6b6785">${t === 0 ? 'Today' : 'Yr ' + t}</text>`;
+  for (let t = 0; t <= N; t += xs) g += `<text x="${x(t)}" y="${H - B + 20}" text-anchor="middle" font-size="12" fill="#a99bc9">${t === 0 ? 'Today' : 'Yr ' + t}</text>`;
   const band = `<polygon points="${x(0)},${y(C0)} ${x(N)},${y(C0 + Y * N)} ${x(N)},${y(C1 + Y * N)} ${x(0)},${y(C1)}" fill="#FFC62F" fill-opacity=".28"/>`;
-  const minLo = `<line x1="${x(0)}" y1="${y(C0)}" x2="${x(N)}" y2="${y(C0 + Y * N)}" stroke="#c99a12" stroke-width="2"/>`;
-  const minHi = `<line x1="${x(0)}" y1="${y(C1)}" x2="${x(N)}" y2="${y(C1 + Y * N)}" stroke="#c99a12" stroke-width="2"/>`;
-  const keep = `<line x1="${x(0)}" y1="${y(0)}" x2="${x(N)}" y2="${y(R * N)}" stroke="#4F2683" stroke-width="3.5"/>`;
+  const minLo = `<line x1="${x(0)}" y1="${y(C0)}" x2="${x(N)}" y2="${y(C0 + Y * N)}" stroke="#FFC62F" stroke-width="2"/>`;
+  const minHi = `<line x1="${x(0)}" y1="${y(C1)}" x2="${x(N)}" y2="${y(C1 + Y * N)}" stroke="#FFC62F" stroke-width="2"/>`;
+  const keep = `<line x1="${x(0)}" y1="${y(0)}" x2="${x(N)}" y2="${y(R * N)}" stroke="#b49ae0" stroke-width="3.5"/>`;
   const bA = Math.min(be0, N), bB = Math.min(be1, N);
-  const beBand = `<rect x="${x(bA)}" y="${T}" width="${Math.max(2, x(bB) - x(bA))}" height="${ph}" fill="#4fb0a5" fill-opacity=".14"/><text x="${(x(bA) + x(bB)) / 2}" y="${T + 14}" text-anchor="middle" font-size="12" font-weight="700" fill="#2f7f76">Breaks even</text>`;
+  const beBand = `<rect x="${x(bA)}" y="${T}" width="${Math.max(2, x(bB) - x(bA))}" height="${ph}" fill="#4fb0a5" fill-opacity=".2"/><text x="${(x(bA) + x(bB)) / 2}" y="${T + 14}" text-anchor="middle" font-size="12" font-weight="700" fill="#7fd3c8">Breaks even</text>`;
   const endLbl = (val, txt, col, dy) => `<text x="${L + pw + 10}" y="${y(val) + 4 + dy}" font-size="12.5" font-weight="700" fill="${col}">${txt} ${m(val)}</text>`;
   const sep = Math.abs(y(R * N) - y(C1 + Y * N)) < 30 ? 14 : 0;
-  $('nvChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Total cost over ${N} years: keeping the room as it is versus the low investment option">${g}${beBand}${band}${minLo}${minHi}${keep}<line x1="${L}" x2="${L + pw}" y1="${y(0)}" y2="${y(0)}" stroke="#bdb5cf"/>${endLbl(R * N, 'Keep as is', '#4F2683', -sep)}<text x="${L + pw + 10}" y="${y((C0 + C1) / 2 + Y * N) + 4 + sep}" font-size="12.5" font-weight="700" fill="#a87d06">Minimal ${range(C0 + Y * N, C1 + Y * N)}</text></svg>`;
-  $('nvLegend').innerHTML = `<span><i style="background:#4F2683"></i>Keep as is: total repairs paid</span><span><i style="background:#FFC62F"></i>Low investment option: one-time cost + software (low to high estimate)</span><span><i style="background:#4fb0a5;opacity:.5"></i>Break-even window</span>`;
+  $('nvChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Total cost over ${N} years: keeping the room as it is versus the low investment option">${g}${beBand}${band}${minLo}${minHi}${keep}<line x1="${L}" x2="${L + pw}" y1="${y(0)}" y2="${y(0)}" stroke="rgba(255,255,255,.35)"/>${endLbl(R * N, 'Keep as is', '#d4c4f0', -sep)}<text x="${L + pw + 10}" y="${y((C0 + C1) / 2 + Y * N) + 4 + sep}" font-size="12.5" font-weight="700" fill="#FFC62F">Minimal ${range(C0 + Y * N, C1 + Y * N)}</text></svg>`;
+  $('nvLegend').innerHTML = `<span><i style="background:#b49ae0"></i>Keep as is: total repairs paid</span><span><i style="background:#FFC62F"></i>Low investment option: one-time cost + software (low to high estimate)</span><span><i style="background:#4fb0a5;opacity:.5"></i>Break-even window</span>`;
 }
 function update() {
   const r = calc();
