@@ -503,7 +503,7 @@
 <section class="screen" id="s5">
   <div class="eyebrow">Keep as is vs. invest a little <span class="tag">F. Now vs. minimal</span></div>
   <h2>What does doing nothing cost?</h2>
-  <p class="lede">The room as it is today, next to the low investment option, by what each one costs you over time.</p>
+  <p class="lede">The room as it is today, next to the Skol Skyline option, by what each one costs you over time.</p>
   <div class="big"><div class="n" id="nvBig">—</div><div class="l" id="nvLbl">Enter your yearly tech repairs below to compare.</div></div>
   <p class="story" id="nvStory"></p>
   <div class="panel">
@@ -511,8 +511,8 @@
     <div class="row"><label>Years to look ahead</label><div class="inp"><input type="number" id="nvYears" min="1" max="30" step="1" value="10"><span>yrs</span></div></div>
     <div id="nvChart" style="margin-top:14px"></div>
     <div class="legend" id="nvLegend"></div>
-    <p class="takeaway"><b>Why it matters:</b> doing nothing isn't free. The old tech keeps costing money every year, while the low investment option is a one-time cost that ends those repairs. Sales are the same either way, so this compares costs only.</p>
-    <p class="hint" style="margin-top:10px">Repairs are held flat, though aging tech usually costs more to fix each year, so the cost of doing nothing is likely understated. The low investment option includes a 20% contingency and about $815 a year in screen software.</p>
+    <p class="takeaway"><b>Why it matters:</b> doing nothing isn't free. The old tech keeps costing money every year, while the Skol Skyline option is a one-time cost that ends those repairs. Sales are the same either way, so this compares costs only.</p>
+    <p class="hint" style="margin-top:10px">Repairs are held flat, though aging tech usually costs more to fix each year, so the cost of doing nothing is likely understated. The Skol Skyline option includes a 20% contingency and about $815 a year in screen software.</p>
   </div>
   <div class="nav"><button class="btn ghost" data-go="4">Back to compare builds</button><button class="btn ghost" data-go="0">Start from step 1</button></div>
 </section>
@@ -539,7 +539,7 @@ const LOOKS = {
     decor: [96000, 263000, 'Barn-wood walls, beams, iron lighting'], furn: [25000, 35000, 'Communal feast tables and benches'],
     decorParts: [['Barn-wood walls', '$12k–$36k'], ['20–40 ceiling beams', '$9k–$28k'], ['Wood-look vinyl plank flooring', '$17k–$33k'], ['Iron chandeliers and sconces', '$4k–$29k'], ['Paint, walls and ceiling', '$3k–$5k'], ['Installation labor', '$28k–$59k'], ['Design', '$7k–$29k'], ['Vikings signage and banners', 'not priced']],
     furnParts: [['Farm tables and benches (seat 172)', '$20k–$25k'], ['15 bar stools', '$1k–$4.5k']] },
-  low: { name: 'Low Investment Option', short: 'low-investment', mood: '📺', text: 'Keep the current layout. Retire the old interactive exhibits and add new game screens and audio: a small first step with no construction.' },
+  low: { name: 'Skol Skyline', short: 'Skol Skyline', mood: '📺', text: 'Our low investment option. Keep the current layout. Retire the old interactive exhibits and add new game screens and audio: a small first step with no construction.' },
 };
 const LOOK_ORDER = ['current', 'low', 'speakeasy', 'meadhall'];
 const LOW_ITEMS = ['tech', 'screens'];
@@ -721,7 +721,7 @@ function buildFor(kind, look) {
 function renderCompare(r) {
   const fullLook = ['low', 'current'].includes(S.look) ? 'speakeasy' : S.look;
   const builds = [
-    ['Low Investment Option', 'retire old tech, add screens', buildFor('low')],
+    ['Skol Skyline', 'low investment: retire old tech, add screens', buildFor('low')],
     ['Lean Legends Speakeasy', 'bar, decor, furniture, tech, screens', buildFor('lean', 'speakeasy')],
     ['Lean Mead Hall', 'bar, decor, furniture, tech, screens', buildFor('lean', 'meadhall')],
     ['Full build (' + LOOKS[fullLook].name + ')', 'lean plus warming kitchen and restrooms for your target capacity', buildFor('full', fullLook)],
@@ -746,8 +746,8 @@ function renderCompare(r) {
   if (keepN > 0) seen.keep = 'Cost of keeping it (' + N + ' years)';
   $('cmpLegend').innerHTML = Object.keys(CMP_COLORS).filter(id => seen[id]).map(id => [id, seen[id]]).map(([id, nm]) => `<span><i style="background:${CMP_COLORS[id][0]}"></i>${nm}</span>`).join('');
   const [lo, sp, mh, full] = builds;
-  const doNothing = keepN > 0 ? `Keeping the room as it is costs about <b>${m(keepN)}</b> in old tech costs over ${N} years, ${keepN > lo.high ? 'more than the low investment option costs once' : 'compared with ' + range(lo.low, lo.high) + ' once for the low investment option'}. ` : '';
-  $('cmpStory').innerHTML = doNothing + `The two looks are within <b>${m(Math.abs(sp.mid - mh.mid))}</b> of each other at the middle of their ranges, so the look is a style choice, not a budget one. Adding a kitchen and restroom raises a lean build by about <b>${m(full.mid - (fullLook === 'speakeasy' ? sp.mid : mh.mid))}</b>. The low investment option costs about <b>${Math.round(lo.mid / sp.mid * 100)}%</b> of a lean build.`;
+  const doNothing = keepN > 0 ? `Keeping the room as it is costs about <b>${m(keepN)}</b> in old tech costs over ${N} years, ${keepN > lo.high ? 'more than the Skol Skyline option costs once' : 'compared with ' + range(lo.low, lo.high) + ' once for the Skol Skyline option'}. ` : '';
+  $('cmpStory').innerHTML = doNothing + `The two looks are within <b>${m(Math.abs(sp.mid - mh.mid))}</b> of each other at the middle of their ranges, so the look is a style choice, not a budget one. Adding a kitchen and restroom raises a lean build by about <b>${m(full.mid - (fullLook === 'speakeasy' ? sp.mid : mh.mid))}</b>. The Skol Skyline option costs about <b>${Math.round(lo.mid / sp.mid * 100)}%</b> of a lean build.`;
 }
 function renderLevers(r) {
   $('leverTake').style.display = 'none';
@@ -789,7 +789,7 @@ function renderNow() {
   const be0 = C0 / (R - Y), be1 = C1 / (R - Y), sv0 = R * N - C1 - Y * N, sv1 = R * N - C0 - Y * N;
   $('nvBig').textContent = sv1 <= 0 ? '—' : (sv0 > 0 ? range(sv0, sv1) : 'up to ' + m(sv1));
   $('nvLbl').textContent = 'ahead of doing nothing after ' + N + ' years';
-  $('nvStory').innerHTML = `Keeping the room as it is costs about <b>${m(R)}</b> a year, or <b>${m(R * N)}</b> over ${N} years. The low investment option costs <b>${range(C0, C1)}</b> once${IK > 0 ? ' (after ' + m(IK) + ' in sponsor-supplied items)' : ''}, then about ${m(Y)} a year. It breaks even in <span class="g">${be0.toFixed(1)}–${be1.toFixed(1)} years</span>${be1 > N ? ' (the high estimate breaks even after the period shown)' : ''}.`;
+  $('nvStory').innerHTML = `Keeping the room as it is costs about <b>${m(R)}</b> a year, or <b>${m(R * N)}</b> over ${N} years. The Skol Skyline option costs <b>${range(C0, C1)}</b> once${IK > 0 ? ' (after ' + m(IK) + ' in sponsor-supplied items)' : ''}, then about ${m(Y)} a year. It breaks even in <span class="g">${be0.toFixed(1)}–${be1.toFixed(1)} years</span>${be1 > N ? ' (the high estimate breaks even after the period shown)' : ''}.`;
   // chart
   const W = 800, H = 330, L = 64, Rm = 172, T = 18, B = 40, pw = W - L - Rm, ph = H - T - B;
   const ymax = Math.max(R * N, C1 + Y * N) * 1.08;
@@ -807,8 +807,8 @@ function renderNow() {
   const beBand = `<rect x="${x(bA)}" y="${T}" width="${Math.max(2, x(bB) - x(bA))}" height="${ph}" fill="#4fb0a5" fill-opacity=".2"/><text x="${(x(bA) + x(bB)) / 2}" y="${T + 14}" text-anchor="middle" font-size="12" font-weight="700" fill="#7fd3c8">Breaks even</text>`;
   const endLbl = (val, txt, col, dy) => `<text x="${L + pw + 10}" y="${y(val) + 4 + dy}" font-size="12.5" font-weight="700" fill="${col}">${txt} ${m(val)}</text>`;
   const sep = Math.abs(y(R * N) - y(C1 + Y * N)) < 30 ? 14 : 0;
-  $('nvChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Total cost over ${N} years: keeping the room as it is versus the low investment option">${g}${beBand}${band}${minLo}${minHi}${keep}<line x1="${L}" x2="${L + pw}" y1="${y(0)}" y2="${y(0)}" stroke="rgba(255,255,255,.35)"/>${endLbl(R * N, 'Keep as is', '#d4c4f0', -sep)}<text x="${L + pw + 10}" y="${y((C0 + C1) / 2 + Y * N) + 4 + sep}" font-size="12.5" font-weight="700" fill="#FFC62F">Minimal ${range(C0 + Y * N, C1 + Y * N)}</text></svg>`;
-  $('nvLegend').innerHTML = `<span><i style="background:#b49ae0"></i>Keep as is: total repairs paid</span><span><i style="background:#FFC62F"></i>Low investment option: one-time cost + software (low to high estimate)</span><span><i style="background:#4fb0a5;opacity:.5"></i>Break-even window</span>`;
+  $('nvChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Total cost over ${N} years: keeping the room as it is versus the Skol Skyline option">${g}${beBand}${band}${minLo}${minHi}${keep}<line x1="${L}" x2="${L + pw}" y1="${y(0)}" y2="${y(0)}" stroke="rgba(255,255,255,.35)"/>${endLbl(R * N, 'Keep as is', '#d4c4f0', -sep)}<text x="${L + pw + 10}" y="${y((C0 + C1) / 2 + Y * N) + 4 + sep}" font-size="12.5" font-weight="700" fill="#FFC62F">Minimal ${range(C0 + Y * N, C1 + Y * N)}</text></svg>`;
+  $('nvLegend').innerHTML = `<span><i style="background:#b49ae0"></i>Keep as is: total repairs paid</span><span><i style="background:#FFC62F"></i>Skol Skyline: one-time cost + software (low to high estimate)</span><span><i style="background:#4fb0a5;opacity:.5"></i>Break-even window</span>`;
 }
 function update() {
   const r = calc();
@@ -817,7 +817,7 @@ function update() {
   $('adaPanel').style.display = r.cur ? 'none' : ''; $('planNote').style.display = r.cur ? 'none' : '';
   $('adaPctOut').textContent = v('adaPct') + '%';
   $('adaLine').innerHTML = !r.cur && r.adaPct > 0 ? `Includes ADA path-of-travel allowance: <b>${range(r.adaLo, r.adaHi)}</b> (${r.adaPct}% of ${r.quote ? 'your quote' : 'the renovation, not counting restrooms'})${r.adaPct >= 20 ? ' <em>Worst-case ceiling.</em>' : ''}` : '';
-  $('adaNote').innerHTML = isLow() ? '<b>Low investment option:</b> this may not trigger the rule at all. Normal maintenance, painting, wallpapering, and mechanical or electrical changes are not "alterations" unless they affect usability (28 CFR 36.402(b)(1)).' : r.quote ? '<b>Contractor quote entered:</b> the allowance is figured on the full quote, since we can\'t separate restrooms from it.' : '';
+  $('adaNote').innerHTML = isLow() ? '<b>Skol Skyline:</b> this may not trigger the rule at all. Normal maintenance, painting, wallpapering, and mechanical or electrical changes are not "alterations" unless they affect usability (28 CFR 36.402(b)(1)).' : r.quote ? '<b>Contractor quote entered:</b> the allowance is figured on the full quote, since we can\'t separate restrooms from it.' : '';
   $('costLbl').textContent = r.cur ? (r.keepCost > 0 ? 'Keeping it costs about ' + m(r.keepCost) + ' a year, or ' + m(r.keepCost * r.horizon) + ' over ' + r.horizon + ' years' : 'Enter what the current setup costs each year below') : r.quote ? 'Your contractor quote' : r.n + ' items in your build, from our low to high estimate, including a 20% contingency' + (r.inkind > 0 ? ', after ' + m(r.inkind) + ' in sponsor-supplied items' : '');
   {
     const kid = isLow() || isCur() ? 'none' : S.kitchen, inc = [];
@@ -848,7 +848,7 @@ function update() {
   } else if (r.cur) {
     $('pbBig').textContent = r.keepCost > 0 ? m(r.keepCost * r.horizon) : '—';
     $('pbLbl').innerHTML = (r.keepCost > 0 ? 'in old tech costs over ' + r.horizon + ' years if nothing changes. ' : '') + 'The current space has no build to pay back, so this shows what keeping it costs. To see a payback, <a href="#" class="golink" data-goto="0">choose a build in step 1</a>.';
-    $('story').innerHTML = `Keeping the room as it is costs nothing upfront${r.keepCost > 0 ? `, but you keep paying about <b>${m(r.keepCost)}</b> a year for the old tech: <span class="g">${m(r.keepCost * r.horizon)}</span> over ${r.horizon} years. For comparison, the low investment option costs <b>${lowCost}</b> once and ends those repairs` : ''}.${sales > 0 ? ` Your sales plan still adds <b>${m(sales)}</b> a year, since pricing works the same whatever you build.` : ''}`;
+    $('story').innerHTML = `Keeping the room as it is costs nothing upfront${r.keepCost > 0 ? `, but you keep paying about <b>${m(r.keepCost)}</b> a year for the old tech: <span class="g">${m(r.keepCost * r.horizon)}</span> over ${r.horizon} years. For comparison, the Skol Skyline option costs <b>${lowCost}</b> once and ends those repairs` : ''}.${sales > 0 ? ` Your sales plan still adds <b>${m(sales)}</b> a year, since pricing works the same whatever you build.` : ''}`;
   } else if (!pays) {
     $('pbBig').textContent = '—';
     $('pbLbl').textContent = 'Add a way to sell the room in step 3 to see your payback.';
