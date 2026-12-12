@@ -60,9 +60,11 @@
   .choice.on { border-color: var(--gold); background: rgba(255,198,47,.09); }
   .choice .check { position: absolute; top: 16px; right: 16px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); display: grid; place-items: center; font-size: .8rem; font-weight: 900; }
   .choice.on .check { background: var(--gold); border-color: var(--gold); color: var(--purple-dk); }
-  .choice h3 { font-size: 1.35rem; font-weight: 800; margin-bottom: 6px; padding-right: 30px; }
+  .choice { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
+  .choice h3 { font-size: 1.35rem; font-weight: 800; margin-bottom: 6px; padding-right: 30px; line-height: 1.2; min-height: 2.4em; }
+  @media (max-width: 600px) { .choice h3 { min-height: 0; } }
   .choice p { color: #c9bfe0; font-size: .92rem; line-height: 1.5; }
-  .choice .price { margin-top: 14px; font-size: 1.05rem; font-weight: 800; color: var(--gold-soft); font-variant-numeric: tabular-nums; }
+  .choice .price { margin-top: auto; padding-top: 14px; font-size: 1.05rem; font-weight: 800; color: var(--gold-soft); font-variant-numeric: tabular-nums; }
   .choice .mood { font-size: 2.2rem; margin-bottom: 10px; }
 
   .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-top: 26px; align-items: start; }
@@ -324,7 +326,7 @@
   <h2>Build your room</h2>
   <p class="lede" id="buildLede"></p>
   <div class="big"><div class="n" id="costBig"></div><div class="l" id="costLbl"></div><div class="ada-line" id="adaLine"></div><div class="ada-line" id="planNote">Any remodel needs plan approval before work starts, from the state or the city (<a href="https://www.revisor.mn.gov/statutes/cite/326B.107" target="_blank" rel="noopener" style="color:#FFC62F">Minn. Stat. 326B.107, Subd. 7</a>).</div></div>
-  <details class="ada" id="adaPanel"><summary>⚙ ADA allowance <span class="tag">B8</span></summary>
+  <details class="ada" id="adaPanel"><summary>ADA allowance <span class="tag">B8</span></summary>
     <div class="ada-row"><label for="adaPct">ADA path-of-travel allowance</label><input type="range" id="adaPct" min="0" max="20" step="1" value="0"><span class="ada-pct" id="adaPctOut">0%</span></div>
     <p>If the main room is renovated, the ADA requires making the path to it (including its restrooms) accessible, unless that cost is disproportionate: more than 20% of the renovation cost. Likely low because U.S. Bank Stadium (2016) was built to modern accessibility standards. Default 0%; set up to 20% for a worst-case estimate.</p>
     <p id="adaNote"></p>
@@ -358,16 +360,14 @@
   <p class="lede">Turn on any mix of these. Each card shows what it adds to your profit every year.</p>
 
   <div class="grid3">
-    <div class="lever" data-lever="price" style="--c: var(--c1)">
-      <div class="ic">🎟️</div><h3>Raise the gameday price <span class="tag">C1</span></h3>
+    <div class="lever" data-lever="price" style="--c: var(--c1)"><h3>Raise the gameday price <span class="tag">C1</span></h3>
       <p class="hint">Charge each gameday guest a little more for the new room.</p>
       <div class="adds">Adds per year<b id="addPrice">$0</b></div>
       <details class="inc lev-d"><summary><span class="lnk">Set your numbers</span></summary>
       <div class="row"><label>Increase per guest<small>Use a season average; matchup pricing varies game to game</small></label><div class="inp"><span>$</span><input type="number" id="priceInc" min="0" step="5" value="0"></div></div>
       </details>
     </div>
-    <div class="lever" data-lever="buy" style="--c: var(--c2)">
-      <div class="ic">🤝</div><h3>Host company buyouts <span class="tag">C2</span></h3>
+    <div class="lever" data-lever="buy" style="--c: var(--c2)"><h3>Host company buyouts <span class="tag">C2</span></h3>
       <p class="hint">Rent the whole room to one company on a non-gameday.</p>
       <div class="adds">Adds per year<b id="addBuy">$0</b></div>
       <details class="inc lev-d"><summary><span class="lnk">Set your numbers</span></summary>
@@ -376,8 +376,7 @@
       <div class="row"><label>Cost to run, each<small>Food, staff, security</small></label><div class="inp yours"><span>$</span><input type="number" id="bCost" min="0" step="500"></div></div>
       </details>
     </div>
-    <div class="lever" data-lever="event" style="--c: var(--c3)">
-      <div class="ic">🌙</div><h3>Add event nights <span class="tag">C3</span></h3>
+    <div class="lever" data-lever="event" style="--c: var(--c3)"><h3>Add event nights <span class="tag">C3</span></h3>
       <p class="hint">Open the room for your own off-season events.</p>
       <p class="hint" style="font-size:.76rem;opacity:.85">Some stadium days are spoken for: by law the stadium hosts the Minnesota Amateur Sports Commission up to 10 days a year and the State High School League at least 7 (<a href="https://www.revisor.mn.gov/statutes/cite/473J.27" target="_blank" rel="noopener" style="color:#FFC62F">Minn. Stat. 473J.27</a>).</p>
       <div class="adds">Adds per year<b id="addEvent">$0</b></div>
@@ -391,8 +390,7 @@
 
   <div class="sub-h">Other ways to help pay for it <span class="tag">C5–C6</span><small>Our research points to these as strong sources. Leave them at $0 until you have figures.</small></div>
   <div class="grid2" style="margin-top:16px">
-    <div class="lever" data-lever="spons" style="--c: var(--c5)">
-      <div class="ic">🏷️</div><h3>Sign a sponsor <span class="tag">C5</span></h3>
+    <div class="lever" data-lever="spons" style="--c: var(--c5)"><h3>Sign a sponsor <span class="tag">C5</span></h3>
       <p class="hint">A partner names the room or hosts in it, or supplies the bar, taps, screens or furniture.</p>
       <div class="adds">Adds per year<b id="addSpons">$0</b><span class="inkind-note" id="inkindNote"></span></div>
       <details class="inc lev-d"><summary><span class="lnk">Set your numbers</span></summary>
@@ -400,8 +398,7 @@
       <div class="row"><label>Items a sponsor supplies, one-time<small>Value of equipment or furniture provided in kind; lowers your build cost</small></label><div class="inp yours"><span>$</span><input type="number" id="spInkind" min="0" step="1000"></div></div>
       </details>
     </div>
-    <div class="lever" data-lever="memb" style="--c: var(--c6)">
-      <div class="ic">🎫</div><h3>Offer memberships <span class="tag">C6</span></h3>
+    <div class="lever" data-lever="memb" style="--c: var(--c6)"><h3>Offer memberships <span class="tag">C6</span></h3>
       <p class="hint">Members pay yearly dues for gameday access and first call on private events.</p>
       <div class="adds">Adds per year<b id="addMemb">$0</b></div>
       <details class="inc lev-d"><summary><span class="lnk">Set your numbers</span></summary>
@@ -530,16 +527,16 @@
 <script>
 /* Team build-out estimates with a 20% contingency ("Build-Out Cost Ranges and Payback Steps") */
 const LOOKS = {
-  current: { name: 'Current Space', short: 'current-space', mood: '🏟️', text: 'Keep the room as it is today. Nothing to build or pay upfront, but the old tech keeps needing repairs every year.' },
-  speakeasy: { name: 'Legends Speakeasy', mood: '🥃', text: 'A hidden Vikings bar behind a trophy-locker door. Low, warm light, walnut, leather and deep purple, with cocktails that each tell a piece of team history.',
+  current: { name: 'Current Space', short: 'current-space', text: 'Keep the room as it is today. Nothing to build or pay upfront, but the old tech keeps needing repairs every year.' },
+  speakeasy: { name: 'Legends Speakeasy', text: 'A hidden Vikings bar behind a trophy-locker door. Low, warm light, walnut, leather and deep purple, with cocktails that each tell a piece of team history.',
     decor: [79000, 221000, 'Paneling, flooring, lighting, paint'], furn: [44000, 89000, 'Booths, lounge chairs, bar stools'],
     decorParts: [['Walnut wall paneling', '$8k–$46k'], ['Carpet tile flooring', '$18k–$44k'], ['Paint, walls and ceiling', '$3k–$5k'], ['Lighting', '$7k–$12k'], ['Installation labor', '$24k–$53k'], ['Design', '$6k–$24k'], ['Vikings signage and memorabilia', 'not priced']],
     furnParts: [['13 upholstered booths', '$9k–$12k'], ['40 lounge chairs', '$18k–$41k'], ['84 dining chairs', '$4k–$8k'], ['15 bar stools', '$1k–$4k'], ['53 tables', '$5k–$9.5k']] },
-  meadhall: { name: 'The Mead Hall', mood: '🛡️', text: 'A Viking great hall. Long wooden tables, iron chandeliers and shields on timber walls, with family-style feasts and a bar at the head of the hall.',
+  meadhall: { name: 'The Mead Hall', text: 'A Viking great hall. Long wooden tables, iron chandeliers and shields on timber walls, with family-style feasts and a bar at the head of the hall.',
     decor: [96000, 263000, 'Barn-wood walls, beams, iron lighting'], furn: [25000, 35000, 'Communal feast tables and benches'],
     decorParts: [['Barn-wood walls', '$12k–$36k'], ['20–40 ceiling beams', '$9k–$28k'], ['Wood-look vinyl plank flooring', '$17k–$33k'], ['Iron chandeliers and sconces', '$4k–$29k'], ['Paint, walls and ceiling', '$3k–$5k'], ['Installation labor', '$28k–$59k'], ['Design', '$7k–$29k'], ['Vikings signage and banners', 'not priced']],
     furnParts: [['Farm tables and benches (seat 172)', '$20k–$25k'], ['15 bar stools', '$1k–$4.5k']] },
-  low: { name: 'Skol Skyline', short: 'Skol Skyline', mood: '📺', text: 'Our low investment option. Keep the current layout. Retire the old interactive exhibits and add new game screens and audio: a small first step with no construction.' },
+  low: { name: 'Skol Skyline', short: 'Skol Skyline', text: 'Our low investment option. Keep the current layout. Retire the old interactive exhibits and add new game screens and audio: a small first step with no construction.' },
 };
 const LOOK_ORDER = ['current', 'low', 'speakeasy', 'meadhall'];
 const LOW_ITEMS = ['tech', 'screens'];
@@ -598,7 +595,7 @@ function applyRestroom() { const r = restroomCalc(), b = ITEMS.find(i => i.id ==
 const rrSel = (key, opts) => `<select data-rr="${key}">${opts.map(([v, t]) => `<option value="${v}" ${String(S.rr[key]) === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
 const rrNum = (key, attrs = '') => `<input type="number" data-rr="${key}" value="${S.rr[key]}" ${attrs}>`;
 function rrPanel() {
-  return `<details class="inc rr" data-d="rr"><summary><span class="lnk">⚙ Customize for capacity</span> <span class="tag">B7</span></summary>
+  return `<details class="inc rr" data-d="rr"><summary><span class="lnk">Customize for capacity</span> <span class="tag">B7</span></summary>
   <div class="rr-grid">
     <label>Target capacity (guests)</label>${rrNum('cap', 'min="0" step="10"')}
     <label>Room type for code</label>${rrSel('occ', [['rest', 'Restaurant'], ['bar', 'Bar']])}
@@ -674,7 +671,7 @@ function projected(id) {
 function renderLooks() {
   $('looks').innerHTML = LOOK_ORDER.map(id => [id, LOOKS[id]]).map(([id, L]) => {
     const price = id === 'current' ? 'Upfront: $0 · yearly repairs continue' : 'Projected Range: <span style="white-space:nowrap">' + range(...projected(id)) + '</span>';
-    return `<button class="choice ${S.picked && S.look === id ? 'on' : ''}" data-look="${id}"><span class="check">✓</span><div class="mood">${L.mood}</div><h3>${L.name}</h3><p>${L.text}</p><div class="price">${price}</div></button>`;
+    return `<button class="choice ${S.picked && S.look === id ? 'on' : ''}" data-look="${id}"><span class="check">✓</span><h3>${L.name}</h3><p>${L.text}</p><div class="price">${price}</div></button>`;
   }).join('');
   document.querySelectorAll('[data-look]').forEach(b => b.onclick = () => { S.look = b.dataset.look; S.picked = true; renderLooks(); renderItems(); update(); });
 }
@@ -895,11 +892,11 @@ function update() {
   if (r.cur) { $('goalStory').innerHTML = 'The current space has nothing to pay back. Pick a build in step 1, or open <b>Compare builds</b> to set it against the other options.'; $('options').innerHTML = ''; return; }
   $('goalStory').innerHTML = `To pay back <b>${cost}</b> in <b>${T} years</b>, the room needs <span class="g">${range(needLo, needHi)}</span> in profit a year. ${base > 0 ? (r.spons + r.memb > 0 ? 'Savings, sponsorship and memberships' : 'Tech repairs you stop paying') + ' cover ' + m(base) + ' a year' + (gHi <= 0 ? ', which already covers it: no extra events or price increase needed.' : ' of that, so you need to sell <b>' + range(gLo, gHi) + '</b> more.') : 'Here is what it takes to get there:'}`;
   const perGuest = v('guests') * v('gamedays') * v('keep') / 100;
-  const opt = (ic, label, ok, lo, hi, f, note, fix) => `<div class="option"><div class="ic">${ic}</div><div class="n">${ok ? (lo === hi ? f(lo) : f(lo) + '–' + f(hi)) : '—'}</div><div class="what">${label}</div><p>${ok ? note : fix}</p></div>`;
+  const opt = (ic, label, ok, lo, hi, f, note, fix) => `<div class="option"><div class="n">${ok ? (lo === hi ? f(lo) : f(lo) + '–' + f(hi)) : '—'}</div><div class="what">${label}</div><p>${ok ? note : fix}</p></div>`;
   $('options').innerHTML =
-    opt('🎟️', 'more per gameday guest', perGuest > 0, gLo, gHi, g => '$' + Math.ceil(g / perGuest), `At ${v('guests')} guests, ${v('gamedays')} gamedays and ${v('keep')}% kept.`, 'Add your guests and the share you keep in step 3.') +
-    opt('🤝', 'company buyouts a year', r.perB > 0, gLo, gHi, g => Math.ceil(g / r.perB), `At ${m(r.perB)} profit each.`, 'Add buyout revenue and cost in step 3.') +
-    opt('🌙', 'event nights a year', r.perE > 0, gLo, gHi, g => Math.ceil(g / r.perE), `At ${m(r.perE)} profit each.`, 'Add event revenue and cost in step 3.');
+    opt('', 'more per gameday guest', perGuest > 0, gLo, gHi, g => '$' + Math.ceil(g / perGuest), `At ${v('guests')} guests, ${v('gamedays')} gamedays and ${v('keep')}% kept.`, 'Add your guests and the share you keep in step 3.') +
+    opt('', 'company buyouts a year', r.perB > 0, gLo, gHi, g => Math.ceil(g / r.perB), `At ${m(r.perB)} profit each.`, 'Add buyout revenue and cost in step 3.') +
+    opt('', 'event nights a year', r.perE > 0, gLo, gHi, g => Math.ceil(g / r.perE), `At ${m(r.perE)} profit each.`, 'Add event revenue and cost in step 3.');
 }
 
 function go(s) {
